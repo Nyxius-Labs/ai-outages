@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,setspace,natbib,hyperref,xcolor}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\onehalfspacing
+\input{numbers.tex}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{When the Model Goes Down:\\ AI Outages and Software Output}
+\author{\todo{Authors} \\ Nyx(ius) Labs}
+\date{Draft, \today. Preliminary; do not cite.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent How much software output now depends on AI coding agents being available? We use service incidents of Anthropic's Claude as short, exogenous reductions in the tool's availability, and measure their effect on public GitHub activity. Commits written with Claude Code carry a default attribution trailer, which lets us observe AI-assisted commits and classify developers as Claude users from their past behavior. Using every incident on Claude's public status page from June to September 2025 and \nHours{} hours of GitHub push events, we find that major or critical incidents affecting the API or Claude Code reduce Claude-tagged commits by \evZero\% in the incident hour, outside the 95\% range of estimates from re-dated placebo incidents. The effect scales with severity, is absent for incidents limited to the consumer chat app, and is not made up in the following four hours. Whether these incidents reduce Claude users' \emph{total} output is not yet resolved. The within-hour gap between Claude users and non-AI developers falls by \effGap{} log points (permutation $p=\pGap$). It falls by \effGapAll{} ($p=\pGapAll$) if we include a June 2025 cloud-infrastructure outage, which also disrupted services other than Claude. We describe the extensions needed to settle the output question.
+\end{abstract}
+
+\section{Introduction}
+
+Generative AI raises measured productivity in customer support, writing and software development \citep{brynjolfsson2025generative,noy2023experimental,peng2023impact,cui2024effects}, although the evidence for experienced developers is mixed \citep{becker2025measuring}. Most of this evidence comes from giving workers access to a tool. We study the reverse experiment: what happens when a tool that workers have already built into their routine disappears for an hour.
+
+Outages are informative for three reasons. First, they are short and largely unanticipated, so developers can't re-optimize around them. Second, they identify \emph{dependence} rather than \emph{adoption}: the effect of losing access, given the workflows people have already built. That is the relevant quantity for operational risk, for the value of reliability, and for how concentrated software production has become on a few model providers. Third, they are public and timestamped, and they recur, which permits a design with many events and permutation inference.
+
+\paragraph{What we do.} We combine (i) the complete hourly GitHub event stream from GH Archive for June--September 2025, (ii) the attribution trailer that Claude Code adds to commits by default (\texttt{Co-Authored-By: Claude}), which identifies AI-assisted commits and lets us classify developers as Claude users using only their past week's activity, and (iii) the full incident history on Claude's public status page, with start and resolution times, severity and affected components.
+
+\paragraph{What we find.}
+\begin{enumerate}
+\item \textbf{First stage.} Major or critical incidents that affect the API or Claude Code reduce Claude-tagged commits pushed to GitHub by \evZero\% in the incident hour (Figure~\ref{fig:headline}). Summed over the incident hour and the next, the effect is \effAgg{} log points (permutation $p=\pAgg$). Other-AI commits do not respond (\effOther{}, $p=\pOther$).
+\item \textbf{Dose response and scope.} Critical incidents produce larger effects than major ones; minor incidents and incidents limited to the consumer app produce roughly none (Table~\ref{tab:severity}).
+\item \textbf{No short-run catch-up} in tagged commits: in the four hours after an incident, no coefficient exceeds \evPostMaxAbs\% in absolute value.
+\item \textbf{Total output: unresolved.} Claude users' total pushes fall relative to non-AI developers by \effGap{} log points ($p=\pGap$). The estimate is \effGapAll{} ($p=\pGapAll$) when the 12 June 2025 Google Cloud outage is included, but that day was not specific to Claude. Users of other AI tools show no change (\effGapOther{}, $p=\pGapOther$).
+\end{enumerate}
+
+\paragraph{Contribution.} \todo{Position against: field experiments on AI and developer productivity; Copilot and open-source studies \citep{yeverechyahu2024impact}; country-level access shocks \citep{kreitmeir2023unintended}; outage-based identification in finance \citep{cheng2025outages}. Key difference: within-day, many-event variation in availability for developers who have already adopted, measured on revealed output.}
+
+\section{Setting}
+
+\paragraph{Claude Code and commit trailers.} Claude Code is Anthropic's command-line coding agent. When it creates a commit, it appends by default the trailer \texttt{Co-Authored-By: Claude <noreply@anthropic.com>} and a ``Generated with Claude Code'' line. Users can turn this off, so tagged commits are a lower bound on Claude-assisted commits, and tagging users are a selected subset of users. Our identification only needs the tagging rate to be unaffected by incidents, conditional on the tool working. \todo{Document the default and the opt-out setting with dates; check whether the default changed during the sample.}
+
+\paragraph{Incidents.} Anthropic's status page (status.claude.com) lists each incident with its start and resolution times, an impact level (none, minor, major, critical) and the affected components (claude.ai, Console, API, Claude Code). Most incidents are partial: elevated error rates on one or more models, not a full shutdown. Claude Code retries failed requests, so a ``major'' incident may still leave the tool partly usable. Our estimates are therefore intent-to-treat effects of an \emph{announced incident}, not of total loss of access.
+
+\section{Data}
+
+\paragraph{GitHub activity.} GH Archive records every public GitHub event. We process all \nHours{} hourly files from 1 June to 30 September 2025. For each actor-hour we count push events, commits, commits whose message carries a Claude Code trailer, and commits with other AI-tool markers (Copilot, Codex, Cursor, Gemini, Aider). Accounts ending in \texttt{[bot]} are dropped. Claude-tagged commits are \sharePct\% of listed commits over the period, rising from about 300 per hour in June to about 700 in August. GitHub removed commit messages from public push events around October 2025, which ends our window. \todo{Cite the GitHub changelog entry.}
+
+\paragraph{Developer classification.} At each hour $h$ we classify developers using only hours $h-168$ to $h-1$. \emph{Claude users} have at least one Claude-tagged commit in that window (mean \claudeUsersMean{} per hour, from \claudeUsersMin{} in early June to \claudeUsersMax{} in late August). \emph{Other-AI users} have other-AI markers and no Claude tag. \emph{Controls} pushed in the window with no AI markers (about \controlsMean{} million). Group outcomes are pushes per member, with members who don't push in $h$ counted as zeros, so within-hour composition doesn't respond to the incident.
+
+\paragraph{Incidents.} We use all \nIncidents{} incidents from June to September 2025 lasting at most 48 hours. We exclude 12 June 2025, when a Google Cloud outage disrupted many services at once, including GH Archive's own collection. The pre-specified treatment pools the \nPooled{} major or critical incidents that list the API or Claude Code among affected components (median duration \medDur{} hours). GitHub Copilot incidents from githubstatus.com serve as a cross-placebo.
+
+\section{Empirical strategy}
+
+\paragraph{Aggregate hourly design.} For hour $h$,
+\begin{equation}
+\log(1+C_h) = \sum_{k=-2}^{3} \beta_k D_{h-k} + \gamma \log(1+L_h) + \alpha_{d(h)} + \delta_{w(h)} + \varepsilon_h,
+\end{equation}
+where $C_h$ is the number of Claude-tagged commits pushed, $D_h\in[0,1]$ is the share of hour $h$ covered by a treated incident, $L_h$ is the number of listed commits, $\alpha_{d}$ are date fixed effects (absorbing adoption growth and day-level shocks) and $\delta_{w}$ are 168 hour-of-week fixed effects. Leads ($k<0$) test for anticipation and pre-trends. Lags capture the delay between writing a commit and pushing it, and any catch-up.
+
+\paragraph{Within-hour developer design.} The outcome is the gap $\log(\bar p^{\,\text{Claude}}_h)-\log(\bar p^{\,\text{control}}_h)$ in pushes per member between Claude users and controls in the same hour. Anything that hits all GitHub developers at once (GitHub incidents, holidays, global network problems) differences out. The same regression is run for other-AI users as a placebo group.
+
+\paragraph{Inference.} With 28 events and short durations, asymptotic HAC standard errors \citep{newey1987simple} are unreliable. Following the logic of randomization inference with few treated units \citep{conley2011inference,mackinnon2020randomization}, we re-date every incident to the same weekday and hour in a randomly chosen other week of the sample, re-estimate, and repeat 1{,}000 times. The $p$-value is the share of placebo estimates at least as large in absolute value as the actual one. Re-dating keeps each incident's duration and time-of-day profile.
+
+\section{Results}
+
+\begin{figure}[t]\centering
+\includegraphics[width=.9\linewidth]{../figures/fig_headline_pooled.png}
+\caption{Claude-tagged commits around major/critical incidents affecting the API or Claude Code. Coefficients from the aggregate design with pooled treatment, converted to percent. The shaded band is the 2.5--97.5 percentile range of the same coefficients across 500 re-datings of the incidents.}\label{fig:headline}
+\end{figure}
+
+\paragraph{First stage.} Figure~\ref{fig:headline} shows a sharp drop in the incident hour, of \evZero\%, against a placebo range of $[\evZeroLo, \evZeroHi]$. The following hours are flat. One lead coefficient (two hours before) sits just above its placebo band. With seven non-incident coefficients, about one exceedance at the 5\% level is expected by chance. \todo{Report a joint test of leads.} For critical incidents, Table~\ref{tab:severity} also shows a drop in the hour \emph{before} the posted start. This fits status pages posting an incident only after users begin to see errors: the posted start time lags the true onset. Leads therefore partly reflect measurement error in onset, not anticipation. \todo{Use third-party monitors to date onset independently.}
+
+\input{tab_severity.tex}
+
+\paragraph{Severity and scope.} Table~\ref{tab:severity} splits incidents by severity and scope. Critical incidents produce the largest point estimates, major incidents smaller ones, and minor incidents roughly zero. Incidents affecting only claude.ai or the Console don't reduce Claude Code commits, which helps rule out the concern that incidents coincide with unrelated changes in developer activity.
+
+\paragraph{Developer output.} The within-hour gap in pushes per member between Claude users and controls falls by \effGap{} log points summed over the incident hour and the next (permutation $p=\pGap$; placebo range $[\loGap, \hiGap]$). For other-AI users, the same estimate is \effGapOther{} ($p=\pGapOther$). The point estimate is negative, and its size is plausible given the first stage, but it is not distinguishable from zero. Because the gap counts all pushes, including untagged commits, a precise estimate here would measure lost output rather than a shift in attribution. Section~\ref{sec:next} describes how to get one.
+
+\paragraph{Copilot incidents.} During GitHub Copilot incidents, Claude-tagged commits \emph{rise} in the incident hour and the next (Table~\ref{tab:severity}). This fits developers switching from Copilot to Claude, but it rests on few incident hours and a lead coefficient that is also significant, so we treat it as suggestive.
+
+\paragraph{Robustness.} Including the 12 June Google Cloud outage gives \effAggAll{} log points for tagged commits ($p=\pAggAll$) and \effGapAll{} for the developer gap ($p=\pGapAll$). \todo{Add: alternative windows (lags 0--3), drop the 25 July multi-incident day, weekday-only, US vs non-US working hours, heavy vs light users.}
+
+\section{Interpretation and next steps}\label{sec:next}
+
+\paragraph{Getting power for the output question.} (i) Extend the window back to Claude Code's research preview (February 2025) and general availability (May 2025), adding incidents but fewer users. (ii) Weight developers by intensity of use: heavy users (a high trailer share in the prior week) should respond most. (iii) Date onsets from third-party monitors, so the treatment hour is right. (iv) Add OpenAI Codex incidents with Codex-tagged commits as a second, independent first stage. (v) Classify developers before October 2025 and follow their push counts through 2026, which keeps the output outcome even after commit messages disappear.
+
+\todo{Translate to an elasticity: a first stage of tagged-commit loss, combined with the output gap, gives a Wald-type estimate of output lost per unit of lost AI-assisted work. Discuss the selection of tagging users, the partial nature of incidents (so ITT understates full-outage effects), and the value of reliability: back-of-envelope using developer wages and incident hours.}
+
+\section{Limitations}
+\begin{itemize}
+\item Tagged commits and public repositories are a selected slice of AI-assisted work. Private repositories, where most professional work happens, are unobserved.
+\item Status-page severity is coarse and set by the provider. Third-party measures of error rates would sharpen the first stage.
+\item The window ends in September 2025 because public commit messages were removed. Extending it requires classifying developers before October and following their push counts.
+\item The horizon is hours. Longer-run substitution (switching tools after repeated outages) is beyond this design.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Data construction}
+\todo{Trailer regular expressions (see \texttt{code/process\_hour.py}); missing GH Archive hours; incident parsing; reproduction steps (\texttt{make data panels results}).}
+
+\end{document}

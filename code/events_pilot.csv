@@ -1,0 +1,3 @@
+event_id,start_utc,end_utc,description
+e2,2025-07-01T20:46:00Z,2025-07-01T23:52:00Z,Elevated errors on Claude Sonnet and Opus 4 (major)
+e3,2025-08-21T13:39:00Z,2025-08-21T17:15:00Z,Elevated errors on Claude Sonnet 4 incl. Claude Code (major)

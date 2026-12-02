@@ -1,0 +1,16 @@
+code,name,impact,start,end,hours,code_scope,components
+ry1gsyjqj4qh,Incident with Actions,major,2025-06-05 18:00:30.549+00:00,2025-06-05 19:29:07.222+00:00,1.476853611111111,False,Actions; Pages
+wqrqgd9gyvz5,Incident with Copilot,minor,2025-06-06 09:58:03.466+00:00,2025-06-06 12:40:26.863+00:00,2.7064991666666667,False,Copilot
+z8pt03f02ddv,Disruption with some GitHub services,minor,2025-06-18 22:39:53.271+00:00,2025-06-18 23:13:51.314+00:00,0.5661230555555555,False,Copilot
+kkm7hd89m0yt,Disruption with Claude 3.7 Sonnet in Copilot Chat,minor,2025-06-30 19:13:56.252+00:00,2025-06-30 19:55:36.996+00:00,0.6946511111111111,False,
+x10xvvl5kk4q,Disruption with some GitHub services,minor,2025-07-02 09:54:17.900+00:00,2025-07-02 10:16:26.174+00:00,0.368965,False,
+f9rjhk3zh62b,Disruption with some GitHub services,minor,2025-07-07 22:29:02.708+00:00,2025-07-07 22:34:33.000+00:00,0.09174777777777778,False,
+8pk9qxksg7cj,Disruption with some GitHub services,minor,2025-07-16 08:16:05.127+00:00,2025-07-16 08:58:41.687+00:00,0.7101555555555555,False,
+btl2cjm2pzkj,Incident with Issues,minor,2025-07-21 07:15:32.974+00:00,2025-07-21 09:48:02.097+00:00,2.5414230555555557,False,Webhooks; API Requests; Issues; Pull Requests; Packages; Copilot; Codespaces
+j3byj17b8m1t,Some Copilot Models Experiencing Degraded Performance,minor,2025-07-21 07:36:26.388+00:00,2025-07-21 07:50:51.841+00:00,0.2404036111111111,False,
+bq1m45stqm8s,Incident with Copilot and Claude Sonnet 4,minor,2025-07-22 18:35:15.090+00:00,2025-07-22 18:49:46.668+00:00,0.242105,False,Copilot
+x7gtw6r3x2s1,Disruption with some GitHub services,major,2025-08-27 20:41:39.393+00:00,2025-08-27 21:27:58.000+00:00,0.7718352777777778,False,API Requests; Issues
+ffh1r1w0hj6h,Disruption with some GitHub services,major,2025-09-15 18:21:25.123+00:00,2025-09-15 18:28:36.038+00:00,0.11969861111111112,False,
+cm1pvx7g44d5,Incident with Copilot,minor,2025-09-23 22:22:21.188+00:00,2025-09-24 00:26:29.754+00:00,2.069046111111111,False,Copilot
+t291vx7m731z,Disruption with some GitHub services,major,2025-09-29 16:45:11.894+00:00,2025-09-29 17:33:51.472+00:00,0.8109938888888889,False,
+0s5rb1l03m76,Disruption with Gemini 2.5 Pro and Gemini 2.0 Flash in Copilot,minor,2025-09-29 18:39:47.112+00:00,2025-09-29 19:12:41.594+00:00,0.5484672222222222,False,

@@ -1,0 +1,16 @@
+\begin{table}[t]\centering\small
+\caption{Claude-trailer commits by incident severity and scope}\label{tab:severity}
+\begin{tabular}{lr rr rr rr}\toprule
+ & Hours & \multicolumn{2}{c}{1 h before} & \multicolumn{2}{c}{Incident hour} & \multicolumn{2}{c}{1 h after}\\
+Incident type & exposed & coef. & (SE) & coef. & (SE) & coef. & (SE)\\\midrule
+Critical, API/Claude Code & 5 & $-19.8$ & (5.1) & $-30.0$ & (11.6) & $-13.3$ & (5.2) \\
+Major, API/Claude Code & 61 & $-1.1$ & (3.5) & $-11.7$ & (4.6) & $+0.7$ & (4.3) \\
+Minor, API/Claude Code & 208 & $-2.4$ & (1.5) & $-0.8$ & (1.5) & $-1.2$ & (1.6) \\
+Critical, claude.ai only & 27 & $+6.4$ & (8.2) & $+1.1$ & (5.8) & $+4.6$ & (6.2) \\
+Major, claude.ai only & 13 & $-11.4$ & (4.5) & $-4.3$ & (4.5) & $+7.9$ & (5.4) \\
+Minor, claude.ai only & 62 & $-0.0$ & (3.8) & $+5.5$ & (3.2) & $-2.7$ & (2.8) \\
+GitHub Copilot incident & 27 & $-9.4$ & (3.4) & $+7.5$ & (3.7) & $+8.8$ & (4.0) \\
+\bottomrule\end{tabular}
+\begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
+Notes: Hourly regression of $\log(1+\text{Claude-trailer commits})$ on incident exposure (share of the hour covered), by severity $\times$ scope, with two leads and three lags of each, $\log(1+\text{listed commits})$, date and hour-of-week fixed effects. Coefficients $\times 100$ (log points). Newey--West SEs (24 lags) in parentheses; with few exposed hours these are unreliable, which is why the main text uses permutation inference. Excludes the 12 June 2025 Google Cloud outage.
+\end{minipage}\end{table}
