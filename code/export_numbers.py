@@ -11,8 +11,8 @@ OUT = ROOT / "output"
 macros = {}
 
 
-def perm_row(label_start):
-    for line in (OUT / "results_permutation.md").read_text().splitlines():
+def perm_row(label_start, fname="results_permutation.md"):
+    for line in (OUT / fname).read_text().splitlines():
         if line.startswith("| " + label_start):
             cells = [c.strip() for c in line.strip("|").split("|")]
             eff = float(cells[1].rstrip("%"))
@@ -21,18 +21,70 @@ def perm_row(label_start):
     raise KeyError(label_start)
 
 
-for key, lab in [("Agg", "log Claude-trailer commits (aggregate)"),
-                 ("Other", "log other-AI commits"),
-                 ("Gap", "Claude users' pushes vs non-AI devs"),
-                 ("GapOther", "Other-AI users' pushes"),
-                 ("AggAll", "Robustness: log Claude-trailer commits, incl."),
-                 ("GapAll", "Robustness: Claude users' gap, incl.")]:
-    try:
-        e, lo, hi, p = perm_row(lab)
-    except KeyError:
+ROWS = [("Agg", "log Claude-trailer commits (aggregate)"),
+        ("Other", "log other-AI commits"),
+        ("FS", "Claude users: tagged commits per member"),
+        ("Gap", "Claude users' pushes vs non-AI devs"),
+        ("FSHeavy", "Heavy Claude users: tagged commits per member"),
+        ("GapHeavy", "Heavy Claude users' pushes vs non-AI devs"),
+        ("FSLight", "Light Claude users: tagged commits per member"),
+        ("GapLight", "Light Claude users' pushes vs non-AI devs"),
+        ("GapOther", "Other-AI users' pushes"),
+        ("WAgg", "WLS: log Claude-trailer commits"),
+        ("WFS", "WLS: Claude users: tagged"),
+        ("WGap", "WLS: Claude users' pushes"),
+        ("WFSHeavy", "WLS: Heavy Claude users: tagged"),
+        ("WGapHeavy", "WLS: Heavy Claude users' pushes"),
+        ("AggAll", "Robustness: log Claude-trailer commits, incl."),
+        ("GapAll", "Robustness: Claude users' gap, incl.")]
+for suffix, fname in [("", "results_permutation.md"), ("Ext", "results_permutation_ext.md")]:
+    if not (OUT / fname).exists():
         continue
-    macros[f"eff{key}"] = f"{e:.1f}"; macros[f"lo{key}"] = f"{lo:.1f}"
-    macros[f"hi{key}"] = f"{hi:.1f}"; macros[f"p{key}"] = f"{p:.3f}"
+    for key, lab in ROWS:
+        try:
+            e, lo, hi, p = perm_row(lab, fname)
+        except KeyError:
+            continue
+        k = key + suffix
+        macros[f"eff{k}"] = f"{e:.1f}"; macros[f"lo{k}"] = f"{lo:.1f}"
+        macros[f"hi{k}"] = f"{hi:.1f}"; macros[f"p{k}"] = f"{p:.3f}"
+    for line in (OUT / fname).read_text().splitlines():
+        m_ = re.match(r"- (Claude users|Heavy Claude users|Light Claude users): .*ρ/π = ([-\d.]+); .*τ = ([\d.]+); unreplaced share \(ρ/π\)/τ = ([-\d.]+)", line)
+        if m_:
+            g_ = {"Claude users": "", "Heavy Claude users": "Heavy", "Light Claude users": "Light"}[m_.group(1)]
+            macros[f"elas{g_}{suffix}"], macros[f"tagShare{g_}{suffix}"], macros[f"unrep{g_}{suffix}"] = m_.group(2), m_.group(3), m_.group(4)
+
+# ---- Table: developer groups, both samples ----
+def cellp(lab, fname):
+    try:
+        e, lo, hi, p = perm_row(lab, fname)
+        return f"${e:+.1f}$ & {p:.3f}"
+    except (KeyError, FileNotFoundError):
+        return "& "
+G = [("All Claude users", "Claude users: tagged commits per member", "Claude users' pushes vs non-AI devs",
+      "WLS: Claude users: tagged", "WLS: Claude users' pushes"),
+     ("Heavy users ($\\geq$10 tagged/week)", "Heavy Claude users: tagged commits per member", "Heavy Claude users' pushes vs non-AI devs",
+      "WLS: Heavy Claude users: tagged", "WLS: Heavy Claude users' pushes"),
+     ("Light users (1--9 tagged/week)", "Light Claude users: tagged commits per member", "Light Claude users' pushes vs non-AI devs", None, None)]
+body = []
+for name, fs_, rf_, wfs, wrf in G:
+    for kind, l1, lw in [("Tagged commits per member ($\\pi$)", fs_, wfs), ("Pushes vs.\\ controls ($\\rho$)", rf_, wrf)]:
+        body.append(f"{name if kind.startswith('Tagged') else ''} & {kind} & {cellp(l1, 'results_permutation.md')} & "
+                    f"{cellp(l1, 'results_permutation_ext.md')} & {cellp(lw, 'results_permutation_ext.md') if lw else '& '} \\\\")
+body.append(f"Other-AI users (placebo) & Pushes vs.\\ controls & {cellp('Other-AI users', 'results_permutation.md')} & "
+            f"{cellp('Other-AI users', 'results_permutation_ext.md')} & & \\\\")
+tab_g = r"""\begin{table}[t]\centering\small
+\caption{Incidents and developer output: within-hour comparison with non-AI developers}\label{tab:groups}
+\begin{tabular}{llrrrrrr}\toprule
+ & & \multicolumn{2}{c}{Jun--Sep, OLS} & \multicolumn{2}{c}{Feb--Sep, OLS} & \multicolumn{2}{c}{Feb--Sep, WLS}\\
+Group & Outcome & effect & $p$ & effect & $p$ & effect & $p$\\\midrule
+""" + "\n".join(body) + r"""
+\bottomrule\end{tabular}
+\begin{minipage}{.97\linewidth}\footnotesize\vspace{3pt}
+Notes: Effects are the sum of coefficients at lags 0 and 1 on pooled exposure to major/critical incidents touching the API or Claude Code, in log points; permutation $p$-values from 1{,}000 re-datings. Groups are formed from each developer's previous 168 hours. $\pi$: $\log$ of (Claude-tagged commits $+1$) per group member. $\rho$: $\log$ pushes per member of the group minus the same for developers with no AI markers, same hour. Date and hour-of-week fixed effects. WLS weights hours by lagged group size. The extended sample starts at Claude Code's research preview (24 February 2025), when groups were small.
+\end{minipage}\end{table}
+"""
+(ROOT / "paper/tab_groups.tex").write_text(tab_g)
 
 ev = pd.read_csv(OUT / "pooled_event_study.csv").set_index("rel_hour")
 macros["evZero"] = f"{ev.loc[0, 'effect_pct']:.1f}"
@@ -45,15 +97,29 @@ pooled = inc[inc.code_scope & inc.impact.isin(["critical", "major"])]
 macros["nIncidents"] = str(len(inc)); macros["nPooled"] = str(len(pooled))
 macros["medDur"] = f"{pooled.hours.median():.2f}"
 
-s = pd.read_csv(ROOT / "data/derived/hourly_series.csv")
+import sys
+sys.path.insert(0, str(ROOT / "code"))
+import analyze_full as F
+s = F.hourly_series()
 macros["nHours"] = f"{len(s):,}"
 macros["sharePct"] = f"{100 * s.claude.sum() / s.listed.sum():.2f}"
-g = pd.read_csv(ROOT / "data/derived/group_hour_panel.csv")
-m = g.pivot(index="ts", columns="group", values="members")
-macros["claudeUsersMean"] = f"{m.claude_user.mean():,.0f}"
-macros["claudeUsersMin"] = f"{m.claude_user.min():,.0f}"
-macros["claudeUsersMax"] = f"{m.claude_user.max():,.0f}"
-macros["controlsMean"] = f"{m.control.mean()/1e6:.2f}"
+from groups_io import load_wide
+m = load_wide(ROOT / "data/derived/group_hour_panel.csv")
+macros["claudeUsersMean"] = f"{m.members_claude_user.mean():,.0f}"
+macros["claudeUsersMin"] = f"{m.members_claude_user.min():,.0f}"
+macros["claudeUsersMax"] = f"{m.members_claude_user.max():,.0f}"
+macros["controlsMean"] = f"{m.members_control.mean()/1e6:.2f}"
+if "members_claude_heavy" in m:
+    macros["heavyMean"] = f"{m.members_claude_heavy.mean():,.0f}"
+import os
+os.environ["AO_START"] = "2025-02-24"
+import importlib
+F2 = importlib.reload(F)
+se = F2.hourly_series()
+macros["nHoursExt"] = f"{len(se):,}"
+macros["nPooledExt"] = str(int((F2.incidents().pipe(lambda i: i[i.code_scope & i.impact.isin(["critical", "major"])])).shape[0]))
+os.environ["AO_START"] = "2025-06-01"
+importlib.reload(F)
 
 tex = "% Auto-generated by code/export_numbers.py. Do not edit by hand.\n" + "".join(
     f"\\newcommand{{\\{k}}}{{{v.replace(',', '{,}')}}}\n" for k, v in macros.items())

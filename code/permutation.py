@@ -20,13 +20,18 @@ rng = np.random.default_rng(20261202)
 NPERM = 1000
 
 
-def residualize(df, cols, fe=("date", "how")):
-    """Two-way FE demeaning by alternating projections."""
+def residualize(df, cols, fe=("date", "how"), w=None):
+    """Two-way FE demeaning by alternating projections (weighted group means if w is given)."""
     X = df[list(cols)].astype(float).copy()
-    for _ in range(50):
+    for _ in range(100):
         prev = X.copy()
         for f in fe:
-            X = X - X.groupby(df[f]).transform("mean")
+            if w is None:
+                X = X - X.groupby(df[f]).transform("mean")
+            else:
+                num = X.mul(w, axis=0).groupby(df[f]).transform("sum")
+                den = pd.Series(w, index=X.index).groupby(df[f]).transform("sum")
+                X = X - num.div(den, axis=0)
         if np.max(np.abs((X - prev).values)) < 1e-10:
             break
     return X
@@ -44,7 +49,8 @@ def lag_matrix(ts, sub, lags):
     return np.column_stack([F.tshift(d, "d", k) for k in lags])
 
 
-def run(df, ycol, ctrl, inc, label, lags=(0, 1), keep=None, sub=None, stat="sum", n=NPERM, raw=False, pick=None):
+def run(df, ycol, ctrl, inc, label, lags=(0, 1), keep=None, sub=None, stat="sum", n=NPERM, raw=False, pick=None,
+        weight=None):
     """Permutation test. keep: boolean mask of hours to estimate on (lags are built on the full series first).
     stat='sum': sum of coefficients on `pick` (default: all `lags`); stat='joint': sum of their squares (joint test).
     All `lags` enter the regression; `pick` selects which coefficients form the statistic."""
@@ -52,17 +58,25 @@ def run(df, ycol, ctrl, inc, label, lags=(0, 1), keep=None, sub=None, stat="sum"
     idx = [list(lags).index(k) for k in pick]
     df = df.reset_index(drop=True)
     ts = df.ts
-    keep = np.ones(len(df), bool) if keep is None else np.asarray(keep)
+    keep = np.ones(len(df), bool) if keep is None else np.asarray(keep).copy()
+    keep &= np.isfinite(df[ycol].values) & (np.isfinite(df[ctrl].values) if ctrl else True)
+    wt = None
+    if weight is not None:   # precision weights: WLS via weighted demeaning + sqrt-weighted least squares
+        wt = df.loc[keep, weight].reset_index(drop=True).values.astype(float)
+        keep_w = np.isfinite(wt) & (wt > 0)
+        assert keep_w.all(), "weights must be positive"
     sub = treated(inc) if sub is None else sub
     fe_df = df.loc[keep, ["date", "how"]].reset_index(drop=True)
     cols = [ycol] + ([ctrl] if ctrl else [])
-    R = residualize(pd.concat([df.loc[keep, cols].reset_index(drop=True), fe_df], axis=1), cols)
-    y_r = R[ycol].values; c_r = R[ctrl].values if ctrl else None
+    R = residualize(pd.concat([df.loc[keep, cols].reset_index(drop=True), fe_df], axis=1), cols, w=wt)
+    sw = np.sqrt(wt) if wt is not None else 1.0
+    y_r = R[ycol].values * sw; c_r = R[ctrl].values * sw if ctrl else None
 
     def est(s_):
         L = lag_matrix(ts, s_, lags)[keep]
         Ld = pd.DataFrame(L, columns=[f"l{i}" for i in range(L.shape[1])])
-        Lr = residualize(pd.concat([Ld, fe_df], axis=1), list(Ld.columns)).values
+        Lr = residualize(pd.concat([Ld, fe_df], axis=1), list(Ld.columns), w=wt).values
+        Lr = Lr * (sw[:, None] if wt is not None else 1.0)
         Z = np.column_stack([Lr] + ([c_r] if c_r is not None else []))
         bb = np.linalg.lstsq(Z, y_r, rcond=None)[0][idx]
         return bb.sum() if stat == "sum" else float((bb ** 2).sum())
@@ -108,15 +122,35 @@ def main():
     if gp.exists():
         from groups_io import load_wide
         w = load_wide(gp)
-        lines.append(run(w, "gap_claude_user", None, inc, "Claude users' pushes vs non-AI devs (within-hour gap)"))
-        if "gap_claude_heavy" in w:
-            lines.append(run(w, "gap_claude_heavy", None, inc, "Heavy Claude users' pushes vs non-AI devs"))
-            lines.append(run(w, "gap_claude_light", None, inc, "Light Claude users' pushes vs non-AI devs"))
+        ratios = []
+        for grp, lab in [("claude_user", "Claude users"), ("claude_heavy", "Heavy Claude users"), ("claude_light", "Light Claude users")]:
+            if f"gap_{grp}" not in w:
+                continue
+            fs = run(w, f"fs_{grp}", None, inc, f"{lab}: tagged commits per member (first stage, π)", raw=True)
+            rf = run(w, f"gap_{grp}", None, inc, f"{lab}: pushes vs non-AI devs (reduced form, ρ)", raw=True)
+            for (a, d, pv), lab2 in [(fs, f"{lab}: tagged commits per member (first stage, π)"),
+                                     (rf, f"{lab}' pushes vs non-AI devs (within-hour gap, ρ)")]:
+                lines.append(f"| {lab2} | {100*a:+.1f}% | [{100*np.percentile(d, 2.5):+.1f}, {100*np.percentile(d, 97.5):+.1f}] | {pv:.3f} |")
+            tau = w[f"tau_{grp}"].mean()
+            ratios.append(f"- {lab}: ρ = {100*rf[0]:+.1f}, π = {100*fs[0]:+.1f}, elasticity ρ/π = {rf[0]/fs[0]:.2f}; "
+                          f"tagged share of their commits τ = {tau:.2f}; unreplaced share (ρ/π)/τ = {rf[0]/fs[0]/tau:.2f}")
         lines.append(run(w, "gap_other_ai", None, inc, "Other-AI users' pushes vs non-AI devs (placebo group)"))
+    # Precision-weighted (WLS) versions: weight = predetermined expected count, so sparse early hours count less.
+    # Aggregate: trailing 7-day mean of hourly Claude-tagged commits (lagged one hour). Groups: lagged group size.
+    s["w_agg"] = s.claude.rolling(168, min_periods=1).mean().shift(1).bfill().clip(lower=0.5)
+    lines.append(run(s, "y", "l_listed", inc, "WLS: log Claude-trailer commits (aggregate)", weight="w_agg"))
+    if w is not None:
+        for grp, lab in [("claude_user", "Claude users"), ("claude_heavy", "Heavy Claude users")]:
+            if f"gap_{grp}" in w:
+                w[f"w_{grp}"] = w[f"members_{grp}"].clip(lower=1)
+                lines.append(run(w, f"fs_{grp}", None, inc, f"WLS: {lab}: tagged commits per member (π)", weight=f"w_{grp}"))
+                lines.append(run(w, f"gap_{grp}", None, inc, f"WLS: {lab}' pushes vs non-AI devs (ρ)", weight=f"w_{grp}"))
     inc_all = F.incidents(drop_common=False)
     lines.append(run(s, "y", "l_listed", inc_all, "Robustness: log Claude-trailer commits, incl. 12 Jun 2025 GCP outage"))
     if w is not None:
         lines.append(run(w, "gap_claude_user", None, inc_all, "Robustness: Claude users' gap, incl. 12 Jun 2025 GCP outage"))
+    if w is not None and ratios:
+        lines += ["", "Elasticity of pushes to tagged commits (ρ/π). With no substitution it equals τ, the tagged share of the group's commits; (ρ/π)/τ is the share of lost AI-assisted work not replaced by other work in the same hours (point estimates):", ""] + ratios
     (OUT / f"results_permutation{F.TAG}.md").write_text("\n".join(lines))
     print("\n".join(lines))
 

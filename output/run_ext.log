@@ -1,0 +1,60 @@
+AO_START=2025-02-24 AO_TAG=_ext python3 code/permutation.py
+/home/darkmagician7star25002100/economics/pilots/.pylib/pandas/core/arraylike.py:438: RuntimeWarning: divide by zero encountered in log
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+# Pooled test with permutation inference
+
+Treatment: Claude incidents (major or critical) touching the API or Claude Code; 151 exposed hours. Effect = coefficients at lag 0 + lag 1 (≈ % change, summed over the incident hour and the next). Permutation: incidents re-dated to the same weekday/hour in a random other week; 1000 draws.
+
+| Outcome | Effect | Placebo 95% range | Permutation p |
+|---|---|---|---|
+| log Claude-trailer commits (aggregate) | -12.8% | [-17.1, +16.0] | 0.118 |
+| Claude share of listed commits (pp ×100) | -0.0% | [-0.0, +0.0] | 0.225 |
+| log other-AI commits (placebo outcome) | -6.8% | [-12.4, +12.7] | 0.256 |
+| Claude users: tagged commits per member (first stage, π) | -4.1% | [-43.7, +31.7] | 0.743 |
+| Claude users' pushes vs non-AI devs (within-hour gap, ρ) | +nan% | [+nan, +nan] | 0.000 |
+| Heavy Claude users: tagged commits per member (first stage, π) | +nan% | [+nan, +nan] | 0.000 |
+| Heavy Claude users' pushes vs non-AI devs (within-hour gap, ρ) | +nan% | [+nan, +nan] | 0.000 |
+| Light Claude users: tagged commits per member (first stage, π) | +41.9% | [-58.5, +51.7] | 0.127 |
+| Light Claude users' pushes vs non-AI devs (within-hour gap, ρ) | +nan% | [+nan, +nan] | 0.000 |
+| Other-AI users' pushes vs non-AI devs (placebo group) | -2.9% | [-11.0, +16.2] | 0.569 |
+| Robustness: log Claude-trailer commits, incl. 12 Jun 2025 GCP outage | -16.1% | [-15.3, +17.5] | 0.059 |
+| Robustness: Claude users' gap, incl. 12 Jun 2025 GCP outage | +nan% | [+nan, +nan] | 0.000 |
+
+Elasticity of pushes to tagged commits (ρ/π). With no substitution it equals τ, the tagged share of the group's commits; (ρ/π)/τ is the share of lost AI-assisted work not replaced by other work in the same hours (point estimates):
+
+- Claude users: ρ = +nan, π = -4.1, elasticity ρ/π = nan; tagged share of their commits τ = 0.13; unreplaced share (ρ/π)/τ = nan
+- Heavy Claude users: ρ = +nan, π = +nan, elasticity ρ/π = nan; tagged share of their commits τ = 0.33; unreplaced share (ρ/π)/τ = nan
+- Light Claude users: ρ = +nan, π = +41.9, elasticity ρ/π = nan; tagged share of their commits τ = 0.07; unreplaced share (ρ/π)/τ = nan
+AO_START=2025-02-24 AO_TAG=_ext python3 code/robustness.py
+# Robustness: log Claude-trailer commits
+
+Sample 2025-02-24 to 2025-09-30; 63 pooled incidents; 500 permutation draws per row. Unless noted: effect = lag 0 + lag 1, treatment = major/critical incidents touching the API or Claude Code.
+
+| Specification | Effect | Placebo 95% range | Permutation p |
+|---|---|---|---|
+| Main (lags 0+1) | -12.8% | [-17.5, +15.6] | 0.118 |
+| Lag 0 only | -13.2% | [-12.9, +14.7] | 0.056 |
+| Lags 0-3 summed (incl. catch-up) | -13.0% | [-20.5, +20.9] | 0.226 |
+| Leads -2,-1 summed, lags in model | -7.5% | [-18.7, +19.4] | 0.424 |
+| Lags 0+1, with leads -2..-1 and lags 2..3 in model | -10.7% | [-18.3, +16.7] | 0.226 |
+| Drop 25 Jul 2025 cluster (4 incidents) | -14.2% | [-15.6, +17.7] | 0.096 |
+| Weekdays only | -13.8% | [-17.6, +17.0] | 0.112 |
+| US working hours (13-23 UTC, Mon-Fri) | -23.2% | [-28.9, +26.9] | 0.084 |
+| Other hours | -1.1% | [-23.0, +21.1] | 0.904 |
+| Critical only | -27.9% | [-32.0, +35.3] | 0.096 |
+| Major only | -5.7% | [-19.1, +21.9] | 0.538 |
+| Minor (API/Claude Code) | -0.5% | [-12.4, +12.8] | 0.934 |
+| Placebo: major/critical claude.ai-only incidents | -4.7% | [-31.1, +29.2] | 0.680 |
+| Cross-placebo: GitHub Copilot incidents | -7.9% | [-21.9, +22.7] | 0.466 |
+
+## Joint test of leads
+
+| Test | Statistic (Σb², ×10⁴) | Placebo 95th pct | Permutation p |
+|---|---|---|---|
+| Leads -2 and -1 jointly zero | stat 39.8 | 95th pct 398.3 | 0.736 |
+
+## Leave one incident out (lags 0+1, no permutation)
+
+Range of estimates: -15.0 to -7.1.
+Most negative when dropping: Elevated errors on Claude 3.7 Sonnet (2025-04-29); least negative when dropping: Elevated errors on on requests (2025-03-04).
+EXIT 0
