@@ -24,20 +24,45 @@ import matplotlib.pyplot as plt
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIG, OUT = ROOT / "figures", ROOT / "output"
 FIG.mkdir(exist_ok=True); OUT.mkdir(exist_ok=True)
-START, END = pd.Timestamp("2025-06-01", tz="UTC"), pd.Timestamp("2025-10-01", tz="UTC")
+import os
+# Sample window. Main spec: Jun-Sep 2025. AO_START=2025-02-24 gives the extended sample (Claude Code launch onward).
+START = pd.Timestamp(os.environ.get("AO_START", "2025-06-01"), tz="UTC")
+END = pd.Timestamp(os.environ.get("AO_END", "2025-10-01"), tz="UTC")
+TAG = os.environ.get("AO_TAG", "")  # suffix for output files of non-default samples
 CODE_COMPONENTS = ("Claude API", "Claude Code")
 # Incidents caused by third-party infrastructure failures that hit many services at once (not Claude-specific).
 # 2025-06-12: Google Cloud global outage (GH Archive itself lost hours 17-18 UTC that day).
 COMMON_SHOCK_DATES = {"2025-06-12"}
 
 
-def hourly_series():
+def in_window(df):
+    df = df.copy()
+    df["ts"] = pd.to_datetime(df.ts, utc=True)
+    return df[(df.ts >= START) & (df.ts < END)].reset_index(drop=True)
+
+
+def tshift(df, col, k):
+    """Value of `col` k hours earlier (k<0: later), matched on clock time, not row position, so gaps don't misalign."""
+    v = pd.Series(df[col].values, index=df.ts)
+    return v.reindex(df.ts - pd.Timedelta(hours=k)).fillna(0).values
+
+
+def drop_bad_hours(s):
+    """Drop hours GH Archive under-recorded: pushes < 50% of the trailing-week median
+    (e.g. 8 Sep 2025 18-23 UTC, GitHub's Events API payload brownout, with ~1% of normal pushes)."""
+    med = s.pushes.rolling(168, min_periods=24, center=True).median()
+    bad = s.pushes < 0.5 * med
+    return s[~bad].reset_index(drop=True), set(s.ts[bad])
+
+
+def hourly_series(keep_bad=False):
+    """Hourly aggregate series; cached in data/derived (set AO_REBUILD=1 to rebuild from data/hourly_full)."""
     cache = ROOT / "data/derived/hourly_series.csv"
     files = sorted(glob.glob(str(ROOT / "data/hourly_full/*.csv.gz")))
     if cache.exists():
         s = pd.read_csv(cache, parse_dates=["ts"])
-        if not files or len(s) == len(files):
-            return s
+        if not files or len(s) == len(files) or not os.environ.get("AO_REBUILD"):
+            return in_window(s) if keep_bad else drop_bad_hours(in_window(s))[0]
     rows = []
     for f in files:
         d = pd.read_csv(f)
@@ -50,7 +75,8 @@ def hourly_series():
                          claude_devs=(d.claude_commits > 0).sum()))
     s = pd.DataFrame(rows).sort_values("ts")
     s.to_csv(cache, index=False)
-    return s
+    s = in_window(s)
+    return s if keep_bad else drop_bad_hours(s)[0]
 
 
 def incidents(sub="claude_incidents", drop_common=True):
@@ -113,7 +139,7 @@ def main():
     for t in treat:
         for k in [-2, -1, 0, 1, 2, 3]:
             name = f"{t}_L{k}".replace("-", "m")
-            s[name] = s[t].shift(k).fillna(0)
+            s[name] = tshift(s, t, k)
             terms.append(name)
     s = s.dropna(subset=["y"])
     treat = [t for t in treat if (s[t] > 0).sum() >= 3]

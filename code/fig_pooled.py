@@ -23,14 +23,13 @@ NPERM = 500
 
 def design(ts, sub, fe_df):
     X = F.exposure(ts, sub)
-    d = pd.Series(np.maximum(X["critical_code"].values, X["major_code"].values))
-    D = pd.DataFrame({f"k{k}": d.shift(k).fillna(0).values for k in KS})
+    d = pd.DataFrame({"ts": ts.values, "d": np.maximum(X["critical_code"].values, X["major_code"].values)})
+    D = pd.DataFrame({f"k{k}": F.tshift(d, "d", k) for k in KS})
     return residualize(pd.concat([D, fe_df], axis=1), list(D.columns)).values
 
 
 def main():
-    s = pd.read_csv(ROOT / "data/derived/hourly_series.csv", parse_dates=["ts"])
-    s["ts"] = pd.to_datetime(s.ts, utc=True)
+    s = F.hourly_series()
     s["date"] = s.ts.dt.strftime("%Y-%m-%d"); s["how"] = s.ts.dt.day_of_week * 24 + s.ts.dt.hour
     s["y"] = np.log1p(s.claude); s["l_listed"] = np.log1p(s.listed)
     fe = s[["date", "how"]].reset_index(drop=True)

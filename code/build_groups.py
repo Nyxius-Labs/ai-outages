@@ -1,7 +1,8 @@
 """Stream the hourly actor files in time order and build a group-hour panel (incremental, O(active actors) per hour).
 
 At each hour h, classify developers using only the PREVIOUS 7 days (h-168 .. h-1):
-  claude_user : >=1 Claude-trailer commit in the window
+  claude_heavy: >=HEAVY Claude-trailer commits in the window; claude_light: 1..HEAVY-1
+  (claude_user = heavy + light, formed downstream)
   other_ai    : >=1 other-AI trailer commit, no Claude commit
   control     : pushed in the window, no AI-trailer commit
 Then record, per group: members (classified count), active, pushes, commits, claude commits in hour h.
@@ -16,7 +17,8 @@ import datetime as dt
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WIN = 168
-GROUPS = ("claude_user", "other_ai", "control")
+GROUPS = ("claude_heavy", "claude_light", "other_ai", "control")
+HEAVY = 10  # Claude-tagged commits in the prior 7 days (top quartile of users; ~75% of tagged commits)
 
 
 def hour_key(path):
@@ -28,7 +30,9 @@ def hour_key(path):
 def group_of(r):
     if r is None or r[0] <= 0:
         return None
-    return "claude_user" if r[1] > 0 else ("other_ai" if r[2] > 0 else "control")
+    if r[1] >= HEAVY:
+        return "claude_heavy"
+    return "claude_light" if r[1] > 0 else ("other_ai" if r[2] > 0 else "control")
 
 
 def main():

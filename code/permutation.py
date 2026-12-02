@@ -32,46 +32,63 @@ def residualize(df, cols, fe=("date", "how")):
     return X
 
 
-def effect(y_r, D, ctrl_r):
-    """OLS of residualized y on residualized [D_L0, D_L1, controls]; return b0+b1."""
-    Z = np.column_stack([D[:, 0], D[:, 1]] + ([ctrl_r] if ctrl_r is not None else []))
-    b = np.linalg.lstsq(Z, y_r, rcond=None)[0]
-    return b[0] + b[1]
+def treated(inc, scope="code", sev=("critical", "major")):
+    sc = inc.code_scope if scope == "code" else ~inc.code_scope
+    return inc[sc & inc.impact.isin(sev)]
 
 
-def build_D(ts, inc, fe_df):
-    sub = inc[inc.code_scope & inc.impact.isin(["critical", "major"])]
+def lag_matrix(ts, sub, lags):
+    """Pooled exposure D_h = max over the incidents in `sub` (any severity/scope), then lags/leads of it."""
     X = F.exposure(ts, sub)
-    d = np.maximum(X["critical_code"].values, X["major_code"].values)
-    D = pd.DataFrame({"L0": d, "L1": pd.Series(d).shift(1).fillna(0).values})
-    return residualize(pd.concat([D, fe_df], axis=1), ["L0", "L1"]).values
+    d = pd.DataFrame({"ts": ts, "d": X.max(axis=1).values if len(sub) else np.zeros(len(ts))})
+    return np.column_stack([F.tshift(d, "d", k) for k in lags])
 
 
-def run(df, ycol, ctrl, inc, label):
-    fe_df = df[["date", "how"]].reset_index(drop=True)
+def run(df, ycol, ctrl, inc, label, lags=(0, 1), keep=None, sub=None, stat="sum", n=NPERM, raw=False, pick=None):
+    """Permutation test. keep: boolean mask of hours to estimate on (lags are built on the full series first).
+    stat='sum': sum of coefficients on `pick` (default: all `lags`); stat='joint': sum of their squares (joint test).
+    All `lags` enter the regression; `pick` selects which coefficients form the statistic."""
+    pick = list(lags) if pick is None else list(pick)
+    idx = [list(lags).index(k) for k in pick]
+    df = df.reset_index(drop=True)
+    ts = df.ts
+    keep = np.ones(len(df), bool) if keep is None else np.asarray(keep)
+    sub = treated(inc) if sub is None else sub
+    fe_df = df.loc[keep, ["date", "how"]].reset_index(drop=True)
     cols = [ycol] + ([ctrl] if ctrl else [])
-    R = residualize(pd.concat([df[cols].reset_index(drop=True), fe_df], axis=1), cols)
+    R = residualize(pd.concat([df.loc[keep, cols].reset_index(drop=True), fe_df], axis=1), cols)
     y_r = R[ycol].values; c_r = R[ctrl].values if ctrl else None
-    D = build_D(df.ts.reset_index(drop=True), inc, fe_df)
-    actual = effect(y_r, D, c_r)
-    weeks = np.arange(-17, 18)
+
+    def est(s_):
+        L = lag_matrix(ts, s_, lags)[keep]
+        Ld = pd.DataFrame(L, columns=[f"l{i}" for i in range(L.shape[1])])
+        Lr = residualize(pd.concat([Ld, fe_df], axis=1), list(Ld.columns)).values
+        Z = np.column_stack([Lr] + ([c_r] if c_r is not None else []))
+        bb = np.linalg.lstsq(Z, y_r, rcond=None)[0][idx]
+        return bb.sum() if stat == "sum" else float((bb ** 2).sum())
+
+    actual = est(sub)
+    nweeks = int((ts.max() - ts.min()).days // 7)
+    weeks = np.array([w for w in range(-nweeks, nweeks + 1) if w != 0])
+    lo, hi = ts.min(), ts.max()
     draws = []
-    sub = inc[inc.code_scope & inc.impact.isin(["critical", "major"])]
-    lo, hi = df.ts.min(), df.ts.max()
-    for _ in range(NPERM):
-        shift = pd.to_timedelta(rng.choice(weeks[weeks != 0], len(sub)) * 7, unit="D")
+    for _ in range(n):
+        shift = pd.to_timedelta(rng.choice(weeks, len(sub)) * 7, unit="D")
         p = sub.copy(); p["start"] = p.start + shift; p["end"] = p.end + shift
         p = p[(p.start >= lo) & (p.end <= hi)]
-        draws.append(effect(y_r, build_D(df.ts.reset_index(drop=True), p, fe_df), c_r))
+        draws.append(est(p))
     draws = np.array(draws)
-    pval = np.mean(np.abs(draws) >= abs(actual))
-    return (f"| {label} | {100*actual:+.1f}% | [{100*np.percentile(draws,2.5):+.1f}, {100*np.percentile(draws,97.5):+.1f}] | "
+    pval = np.mean(np.abs(draws) >= abs(actual)) if stat == "sum" else np.mean(draws >= actual)
+    if raw:
+        return actual, draws, pval
+    if stat == "joint":
+        return f"| {label} | stat {actual*1e4:.1f} | 95th pct {np.percentile(draws, 95)*1e4:.1f} | {pval:.3f} |"
+    return (f"| {label} | {100*actual:+.1f}% | [{100*np.percentile(draws, 2.5):+.1f}, {100*np.percentile(draws, 97.5):+.1f}] | "
             f"{pval:.3f} |")
 
 
 def main():
-    s = pd.read_csv(ROOT / "data/derived/hourly_series.csv", parse_dates=["ts"])
-    s["ts"] = pd.to_datetime(s.ts, utc=True)
+    s = F.hourly_series()
     s["date"] = s.ts.dt.strftime("%Y-%m-%d"); s["how"] = s.ts.dt.day_of_week * 24 + s.ts.dt.hour
     s["y"] = np.log1p(s.claude); s["y_other"] = np.log1p(s.other); s["l_listed"] = np.log1p(s.listed)
     s["share"] = s.claude / s.listed.clip(lower=1)
@@ -87,20 +104,20 @@ def main():
     lines.append(run(s, "share", None, inc, "Claude share of listed commits (pp ×100)"))
     lines.append(run(s, "y_other", "l_listed", inc, "log other-AI commits (placebo outcome)"))
     gp = ROOT / "data/derived/group_hour_panel.csv"
-    if gp.exists() and sum(1 for _ in open(gp)) > 6000:
-        g = pd.read_csv(gp, parse_dates=["ts"]); g["ts"] = pd.to_datetime(g.ts, utc=True)
-        g["ppm"] = g.pushes / g.members
-        w = g.pivot(index="ts", columns="group", values="ppm").reset_index()
-        w["gap"] = np.log(w.claude_user) - np.log(w.control)
-        w["gap_other"] = np.log(w.other_ai) - np.log(w.control)
-        w["date"] = w.ts.dt.strftime("%Y-%m-%d"); w["how"] = w.ts.dt.day_of_week * 24 + w.ts.dt.hour
-        lines.append(run(w, "gap", None, inc, "Claude users' pushes vs non-AI devs (within-hour gap)"))
-        lines.append(run(w, "gap_other", None, inc, "Other-AI users' pushes vs non-AI devs (placebo group)"))
+    w = None
+    if gp.exists():
+        from groups_io import load_wide
+        w = load_wide(gp)
+        lines.append(run(w, "gap_claude_user", None, inc, "Claude users' pushes vs non-AI devs (within-hour gap)"))
+        if "gap_claude_heavy" in w:
+            lines.append(run(w, "gap_claude_heavy", None, inc, "Heavy Claude users' pushes vs non-AI devs"))
+            lines.append(run(w, "gap_claude_light", None, inc, "Light Claude users' pushes vs non-AI devs"))
+        lines.append(run(w, "gap_other_ai", None, inc, "Other-AI users' pushes vs non-AI devs (placebo group)"))
     inc_all = F.incidents(drop_common=False)
     lines.append(run(s, "y", "l_listed", inc_all, "Robustness: log Claude-trailer commits, incl. 12 Jun 2025 GCP outage"))
-    if gp.exists():
-        lines.append(run(w, "gap", None, inc_all, "Robustness: Claude users' gap, incl. 12 Jun 2025 GCP outage"))
-    (OUT / "results_permutation.md").write_text("\n".join(lines))
+    if w is not None:
+        lines.append(run(w, "gap_claude_user", None, inc_all, "Robustness: Claude users' gap, incl. 12 Jun 2025 GCP outage"))
+    (OUT / f"results_permutation{F.TAG}.md").write_text("\n".join(lines))
     print("\n".join(lines))
 
 
