@@ -21,24 +21,19 @@ KS = [-2, -1, 0, 1, 2, 3]
 
 
 def main():
-    g = pd.read_csv(ROOT / "data/derived/group_hour_panel.csv", parse_dates=["ts"])
-    g["ts"] = pd.to_datetime(g.ts, utc=True)
-    g["ppm"] = g.pushes / g.members
-    w = g.pivot(index="ts", columns="group", values=["ppm", "members"]).reset_index()
-    w.columns = ["ts"] + [f"{a}_{b}" for a, b in w.columns[1:]]
-    w["gap_claude"] = np.log(w.ppm_claude_user) - np.log(w.ppm_control)
-    w["gap_other"] = np.log(w.ppm_other_ai) - np.log(w.ppm_control)
+    from groups_io import load_wide
+    w = load_wide(ROOT / "data/derived/group_hour_panel.csv")
+    w = w.rename(columns={"gap_claude_user": "gap_claude", "gap_other_ai": "gap_other", "members_claude_user_": "x"})
     inc = F.incidents(); cop = F.incidents("copilot_incidents")
     X = F.exposure(w.ts, inc)
     X["copilot"] = F.exposure(w.ts, cop.assign(impact="major", code_scope=True))["major_code"]
     w = pd.concat([w, X], axis=1)
-    w["date"] = w.ts.dt.strftime("%Y-%m-%d"); w["how"] = w.ts.dt.day_of_week * 24 + w.ts.dt.hour
     treat = [t for t in ["critical_code", "major_code", "minor_code", "critical_app", "major_app", "minor_app", "copilot"]
              if (w[t] > 0).sum() >= 3]
     terms = []
     for t in treat:
         for k in KS:
-            n = f"{t}_L{k}".replace("-", "m"); w[n] = w[t].shift(k).fillna(0); terms.append(n)
+            n = f"{t}_L{k}".replace("-", "m"); w[n] = F.tshift(w, t, k); terms.append(n)
     lines = ["# Developer-group design: results", "",
              f"Hours: {len(w)}. Mean classified members per hour: Claude users {w.members_claude_user.mean():,.0f}, "
              f"other-AI users {w.members_other_ai.mean():,.0f}, controls {w.members_control.mean():,.0f}.",

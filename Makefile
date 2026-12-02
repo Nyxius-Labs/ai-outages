@@ -14,7 +14,7 @@ data:
 panels:
 	$(PY) code/build_groups.py
 	rm -f data/derived/hourly_series.csv
-	$(PY) -c "import sys; sys.path.insert(0,'code'); import analyze_full as F; F.hourly_series()"
+	AO_REBUILD=1 $(PY) -c "import sys; sys.path.insert(0,'code'); import analyze_full as F; F.hourly_series()"
 
 results:
 	$(PY) code/analyze_full.py

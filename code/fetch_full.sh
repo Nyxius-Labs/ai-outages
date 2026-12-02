@@ -9,5 +9,5 @@ fetch_one() {
   if python3 -I code/process_hour.py "$f" data/hourly_full; then rm -f "$f"; echo "done $h"; else rm -f "$f"; echo "CORRUPT $h"; return 1; fi
 }
 export -f fetch_one
-xargs -a code/hours_full.txt -P 8 -I{} bash -c 'fetch_one {}'
+xargs -a "${1:-code/hours_full.txt}" -P 8 -I{} bash -c 'fetch_one {}'
 echo ALLDONE
