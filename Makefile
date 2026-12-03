@@ -27,6 +27,7 @@ results:
 	$(PY) code/analyze_full.py
 	$(PY) code/analyze_groups.py
 	$(PY) code/fig_pooled.py
+	$(PY) code/fig_paper.py
 	$(PY) code/permutation.py
 	$(PY) code/robustness.py
 	$(PY) code/export_numbers.py
@@ -44,3 +45,4 @@ panels-conf:
 
 confirm:
 	$(PY) code/confirm.py
+	$(PY) code/fig_paper.py
