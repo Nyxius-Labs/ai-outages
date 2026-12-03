@@ -193,3 +193,15 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+GITHUB_PUSH_COMPONENTS = ("Git Operations", "API Requests", "Webhooks")
+
+
+def github_incident_hours(ts):
+    """Boolean mask: hour overlaps a GitHub incident touching Git operations, the API or webhooks (any impact).
+    Used to check that Claude effects are not driven by coincident GitHub outages."""
+    gh = incidents("github_incidents", drop_common=False)
+    gh = gh[gh.components.str.contains("|".join(GITHUB_PUSH_COMPONENTS), regex=True)]
+    x = exposure(ts, gh.assign(impact="major", code_scope=True))["major_code"].values
+    return x > 0

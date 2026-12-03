@@ -60,7 +60,7 @@ def event_figure(w, sub, ks=tuple(range(-3, 5)), n=500):
 
 
 def main():
-    g = pd.read_csv(ROOT / "data/derived/cohort_hour_panel.csv", parse_dates=["ts"])
+    g = pd.read_csv(os.environ.get("AO_COHORT_PANEL", ROOT / "data/derived/cohort_hour_panel.csv"), parse_dates=["ts"])
     g = F.in_window(g)
     cu = (g[g.group.isin(["claude_heavy", "claude_light"])].groupby("ts")[["members", "active", "pushes"]].sum()
           .reset_index().assign(group="claude_user"))
@@ -117,6 +117,9 @@ def main():
     r("Placebo treatment: major/critical claude.ai-only incidents", sub=P.treated(inc, scope="app"))
     cop = F.incidents("copilot_incidents").assign(impact="major", code_scope=True)
     r("Cross-placebo: GitHub Copilot incidents", sub=cop)
+    # Added after the plan (robustness only): drop hours overlapping GitHub incidents (Git ops / API / webhooks)
+    gh = F.github_incident_hours(w.ts)
+    r(f"Drop {gh.sum()} hours with GitHub incidents (added after plan)", sub=main_sub, keep=~gh)
     L.append(P.run(w, "gap_claude_heavy", None, inc, "Leads -2,-1 jointly zero (Σb² ×10⁴)", lags=(-2, -1, 0, 1, 2, 3),
                    pick=(-2, -1), stat="joint", sub=main_sub))
     event_figure(w, main_sub)

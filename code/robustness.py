@@ -44,6 +44,8 @@ def main():
     r("Placebo: major/critical claude.ai-only incidents", sub=P.treated(inc, scope="app"))
     cop = F.incidents("copilot_incidents").assign(impact="major", code_scope=True)
     r("Cross-placebo: GitHub Copilot incidents", sub=cop)
+    gh = F.github_incident_hours(s.ts)
+    r(f"Drop {gh.sum()} hours with GitHub incidents (Git ops/API/webhooks)", keep=~gh)
     L += ["", "## Joint test of leads", "", "| Test | Statistic (Σb², ×10⁴) | Placebo 95th pct | Permutation p |", "|---|---|---|---|"]
     L.append(P.run(s, "y", "l_listed", inc, "Leads -2 and -1 jointly zero", lags=ALL, pick=(-2, -1), stat="joint", n=N))
     # leave-one-incident-out
