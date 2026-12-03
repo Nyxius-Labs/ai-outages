@@ -50,10 +50,13 @@ def lag_matrix(ts, sub, lags):
 
 
 def run(df, ycol, ctrl, inc, label, lags=(0, 1), keep=None, sub=None, stat="sum", n=NPERM, raw=False, pick=None,
-        weight=None):
+        weight=None, save=None, valid_weeks=False):
     """Permutation test. keep: boolean mask of hours to estimate on (lags are built on the full series first).
     stat='sum': sum of coefficients on `pick` (default: all `lags`); stat='joint': sum of their squares (joint test).
-    All `lags` enter the regression; `pick` selects which coefficients form the statistic."""
+    All `lags` enter the regression; `pick` selects which coefficients form the statistic.
+    save: path to write the actual estimate and the placebo draws (x100) as CSV.
+    valid_weeks: draw each incident's shift only among the weeks that keep it inside the sample (default: draw from
+    all weeks and drop incidents that land outside, as in the main results)."""
     pick = list(lags) if pick is None else list(pick)
     idx = [list(lags).index(k) for k in pick]
     df = df.reset_index(drop=True)
@@ -85,13 +88,22 @@ def run(df, ycol, ctrl, inc, label, lags=(0, 1), keep=None, sub=None, stat="sum"
     nweeks = int((ts.max() - ts.min()).days // 7)
     weeks = np.array([w for w in range(-nweeks, nweeks + 1) if w != 0])
     lo, hi = ts.min(), ts.max()
+    if valid_weeks:
+        ok = [weeks[(sub.start.iloc[i] + pd.to_timedelta(weeks * 7, unit="D") >= lo) &
+                    (sub.end.iloc[i] + pd.to_timedelta(weeks * 7, unit="D") <= hi)] for i in range(len(sub))]
     draws = []
     for _ in range(n):
-        shift = pd.to_timedelta(rng.choice(weeks, len(sub)) * 7, unit="D")
+        if valid_weeks:
+            wk = np.array([rng.choice(o) for o in ok])
+        else:
+            wk = rng.choice(weeks, len(sub))
+        shift = pd.to_timedelta(wk * 7, unit="D")
         p = sub.copy(); p["start"] = p.start + shift; p["end"] = p.end + shift
         p = p[(p.start >= lo) & (p.end <= hi)]
         draws.append(est(p))
     draws = np.array(draws)
+    if save is not None:
+        pd.DataFrame({"actual": 100 * actual, "draw": 100 * draws}).to_csv(save, index=False)
     pval = np.mean(np.abs(draws) >= abs(actual)) if stat == "sum" else np.mean(draws >= actual)
     if raw:
         return actual, draws, pval
@@ -114,7 +126,8 @@ def main():
              "Effect = coefficients at lag 0 + lag 1 (≈ % change, summed over the incident hour and the next). "
              f"Permutation: incidents re-dated to the same weekday/hour in a random other week; {NPERM} draws.", "",
              "| Outcome | Effect | Placebo 95% range | Permutation p |", "|---|---|---|---|"]
-    lines.append(run(s, "y", "l_listed", inc, "log Claude-trailer commits (aggregate)"))
+    lines.append(run(s, "y", "l_listed", inc, "log Claude-trailer commits (aggregate)",
+                     save=OUT / f"perm_draws_main{F.TAG}.csv"))
     lines.append(run(s, "share", None, inc, "Claude share of listed commits (pp ×100)"))
     lines.append(run(s, "y_other", "l_listed", inc, "log other-AI commits (placebo outcome)"))
     gp = ROOT / "data/derived/group_hour_panel.csv"
@@ -127,7 +140,8 @@ def main():
             if f"gap_{grp}" not in w:
                 continue
             fs = run(w, f"fs_{grp}", None, inc, f"{lab}: tagged commits per member (first stage, π)", raw=True)
-            rf = run(w, f"gap_{grp}", None, inc, f"{lab}: pushes vs non-AI devs (reduced form, ρ)", raw=True)
+            rf = run(w, f"gap_{grp}", None, inc, f"{lab}: pushes vs non-AI devs (reduced form, ρ)", raw=True,
+                     save=OUT / f"perm_draws_heavy{F.TAG}.csv" if grp == "claude_heavy" else None)
             for (a, d, pv), lab2 in [(fs, f"{lab}: tagged commits per member (first stage, π)"),
                                      (rf, f"{lab}' pushes vs non-AI devs (within-hour gap, ρ)")]:
                 lines.append(f"| {lab2} | {100*a:+.1f}% | [{100*np.percentile(d, 2.5):+.1f}, {100*np.percentile(d, 97.5):+.1f}] | {pv:.3f} |")

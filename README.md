@@ -23,6 +23,7 @@ code/
   build_cohort.py     frozen cohorts for the confirmation sample (classified 10 Sep - 8 Oct 2025)
   confirm.py          pre-registered confirmation test (+ labelled post-hoc checks, event-time figure)
   robustness.py       windows, leads (joint test), sample splits, severity, placebos, leave-one-out
+  checks.py           within-sample re-dating and no-control checks of the main estimate (added later)
   groups_io.py        loads the group panel (all/heavy/light Claude users, other-AI, controls)
   analyze.py          original 3-event pilot (superseded; kept for the record)
 data/
@@ -42,6 +43,9 @@ pip install -r requirements.txt
 make results     # main sample: estimates and figures from the committed derived panels
 make results-ext # extended sample (outputs *_ext.md)
 make confirm     # pre-registered confirmation test (needs the Oct 2025 - Aug 2026 panels: make data-conf panels-conf)
+# run times on 12 cores (2026-12-03): results ~19 min (permutation 9, robustness 4, checks 5),
+# results-ext ~23 min, confirm ~12 min. All random draws use fixed seeds; outputs reproduce exactly.
+# The paper's numbers need all three: copy output/tex/* and figures/*_paper.pdf to paper-draft.
 # full rebuild from raw GH Archive (about 3 hours, about 270 GB streamed):
 make data data-ext panels results results-ext
 ```

@@ -92,6 +92,8 @@ def main():
          "Effect = lag 0 + lag 1, log points ×100; date + hour-of-week FE; 1,000 permutation re-datings.", "",
          "## Primary test", "", "| Outcome | Effect | Placebo 95% range | Permutation p |", "|---|---|---|---|"]
     a, d, p = P.run(w, "gap_claude_heavy", None, inc, "", sub=main_sub, raw=True)
+    # placebo draws of the primary test, for the paper's permutation figure (does not use the random generator)
+    pd.DataFrame({"actual": 100 * a, "draw": 100 * d}).to_csv(ROOT / "output/perm_draws_confirm.csv", index=False)
     L.append(f"| Heavy Claude users' pushes vs controls | {100*a:+.1f}% | "
              f"[{100*np.percentile(d, 2.5):+.1f}, {100*np.percentile(d, 97.5):+.1f}] | {p:.3f} |")
     verdict = "CONFIRMED" if (p < 0.05 and a < 0) else "NOT CONFIRMED"

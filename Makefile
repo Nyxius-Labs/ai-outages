@@ -4,6 +4,7 @@
 #   make data-ext  : also download Feb 17 - May 31 2025 (extended sample)
 #   make results-ext: permutation + robustness on 24 Feb - 30 Sep 2025
 #   make results   : all estimates and figures (uses committed derived panels; no download needed)
+#   Paper numbers (output/tex) need results, results-ext and confirm; export_numbers.py runs at the end of results and confirm.
 PY ?= python3
 
 .PHONY: data data-ext data-conf panels panels-conf results results-ext confirm all
@@ -27,9 +28,10 @@ results:
 	$(PY) code/analyze_full.py
 	$(PY) code/analyze_groups.py
 	$(PY) code/fig_pooled.py
-	$(PY) code/fig_paper.py
 	$(PY) code/permutation.py
 	$(PY) code/robustness.py
+	$(PY) code/checks.py
+	$(PY) code/fig_paper.py
 	$(PY) code/export_numbers.py
 
 # Extended sample: Claude Code launch (24 Feb 2025) to 30 Sep 2025; outputs tagged _ext
@@ -46,3 +48,4 @@ panels-conf:
 confirm:
 	$(PY) code/confirm.py
 	$(PY) code/fig_paper.py
+	$(PY) code/export_numbers.py
