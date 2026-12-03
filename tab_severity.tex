@@ -1,5 +1,5 @@
 \begin{table}[t]\centering\small
-\caption{Claude-trailer commits by incident severity and scope}\label{tab:severity}
+\caption{Claude-tagged commits by type of incident}\label{tab:severity}
 \begin{tabular}{lr rr rr rr}\toprule
  & Hours & \multicolumn{2}{c}{1 h before} & \multicolumn{2}{c}{Incident hour} & \multicolumn{2}{c}{1 h after}\\
 Incident type & exposed & coef. & (SE) & coef. & (SE) & coef. & (SE)\\\midrule
@@ -12,5 +12,5 @@ Minor, claude.ai only & 62 & $+0.8$ & (3.9) & $+5.3$ & (3.1) & $-2.8$ & (2.9) \\
 GitHub Copilot incident & 27 & $-9.0$ & (3.2) & $+7.0$ & (3.6) & $+8.9$ & (4.0) \\
 \bottomrule\end{tabular}
 \begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
-Notes: Hourly regression of $\log(1+\text{Claude-trailer commits})$ on incident exposure (share of the hour covered), by severity $\times$ scope, with two leads and three lags of each, $\log(1+\text{listed commits})$, date and hour-of-week fixed effects. Coefficients $\times 100$ (log points). Newey--West SEs (24 lags) in parentheses; with few exposed hours these are unreliable, which is why the main text uses permutation inference. Excludes the 12 June 2025 Google Cloud outage.
+Notes: Hourly regression of $\log(1+\text{Claude-tagged commits})$ on incident exposure (share of the hour covered), by severity $\times$ scope, with two leads and three lags of each, $\log(1+\text{listed commits})$, date and hour-of-week fixed effects. Coefficients $\times 100$ (log points). Newey--West standard errors (24 lags) in parentheses. With few exposed hours these are only a guide; Table~\ref{tab:robust} gives permutation $p$-values. Excludes the 12 June 2025 Google Cloud outage.
 \end{minipage}\end{table}
