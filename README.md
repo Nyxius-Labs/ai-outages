@@ -20,6 +20,7 @@ code/
   analyze_groups.py   within-hour Claude-users-vs-controls design
   fig_pooled.py       headline event study with permutation bands
   permutation.py      pooled pre-specified test, developer groups (π, ρ), WLS, permutation p-values
+  export_numbers.py   writes output/tex/{numbers,tab_*}.tex: every number/table the paper quotes
   robustness.py       windows, leads (joint test), sample splits, severity, placebos, leave-one-out
   groups_io.py        loads the group panel (all/heavy/light Claude users, other-AI, controls)
   analyze.py          original 3-event pilot (superseded; kept for the record)
@@ -32,7 +33,7 @@ output/  figures/  docs/pilot_notes.md
 
 ## Branches
 - `main`: data pipeline, analysis code, results, figures.
-- `paper-draft`: everything on `main` plus the working paper (`paper/`, `code/export_numbers.py`, `make paper`). Merge `main` into it to pick up analysis changes.
+- `paper-draft`: only what Overleaf needs (main.tex, refs.bib, generated tables/numbers, figure). Never merge between the branches. To refresh the paper's numbers: `make results` here, then copy `output/tex/*` and `figures/fig_headline_pooled.png` into `paper-draft`.
 
 ## Reproduce
 ```bash

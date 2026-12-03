@@ -26,6 +26,7 @@ results:
 	$(PY) code/fig_pooled.py
 	$(PY) code/permutation.py
 	$(PY) code/robustness.py
+	$(PY) code/export_numbers.py
 
 # Extended sample: Claude Code launch (24 Feb 2025) to 30 Sep 2025; outputs tagged _ext
 results-ext:
