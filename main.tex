@@ -1,6 +1,9 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,setspace,natbib,hyperref,xcolor}
+\usepackage{amsmath,amssymb,booktabs,graphicx,setspace,natbib,xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\setlength{\emergencystretch}{3em}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
 \onehalfspacing
 \input{numbers.tex}
@@ -43,7 +46,7 @@ Fourth, outages identify the economic role of an input. In industrial economics,
 
 \section{Setting}
 
-\paragraph{Claude Code and commit trailers.} Claude Code is Anthropic's command-line coding agent. When it creates a commit, it appends by default the trailer \texttt{Co-Authored-By: Claude <noreply@anthropic.com>} and a ``Generated with Claude Code'' line. Users can turn this off through a settings flag (\texttt{includeCoAuthoredBy}, later replaced by an \texttt{attribution} setting; \citealp{anthropic2025claudecode}). So tagged commits are a lower bound on Claude-assisted commits, and tagging users are a selected subset of users. Identification only requires that incidents don't change the tagging rate, conditional on the tool working. That holds by construction, since the trailer is written locally by the client at commit time.
+\paragraph{Claude Code and commit trailers.} Claude Code is Anthropic's command-line coding agent. When it creates a commit, it appends by default the trailer \texttt{Co-Authored-By: Claude} \texttt{<noreply@anthropic.com>} and a ``Generated with Claude Code'' line. Users can turn this off through a settings flag (\texttt{include\-Co\-Authored\-By}, later replaced by an \texttt{attribution} setting; \citealp{anthropic2025claudecode}). So tagged commits are a lower bound on Claude-assisted commits, and tagging users are a selected subset of users. Identification only requires that incidents don't change the tagging rate, conditional on the tool working. That holds by construction, since the trailer is written locally by the client at commit time.
 
 \paragraph{Incidents.} Anthropic's status page (status.claude.com) lists each incident with its start and resolution times, an impact level (none, minor, major, critical) and the affected components (claude.ai, Console, API, Claude Code). Most incidents are partial: elevated error rates on one or more models, not a full shutdown. Claude Code retries failed requests, so a ``major'' incident may still leave the tool partly usable. Our estimates are therefore intent-to-treat effects of an \emph{announced incident}, not of total loss of access.
 
@@ -94,7 +97,7 @@ where $C_h$ is the number of Claude-tagged commits pushed, $D_h\in[0,1]$ is the 
 
 \section{Confirmation sample}\label{sec:confirm}
 
-\paragraph{Design.} Before analyzing any outcome data from this period, we committed a pre-analysis plan (\texttt{docs/confirmation\_plan.md} in the replication repository; commit \texttt{17e3ff7}, 3 December 2026). GitHub removed commit messages from public push events at 17:00 UTC on 8 October 2025 \citep{github2025events}, but pushes remain observable. We therefore classify developers once, from the 28 days ending at the last hour with commit messages, and follow the frozen cohorts' pushes from 15 October 2025 to 15 August 2026. Heavy users have at least 40 tagged commits in the 28 days (an average of ten a week, as in the main definition), light users one to 39, other-AI users have other-tool markers and no Claude tag, and controls pushed with no AI markers. Membership is fixed, and members who stop pushing stay in the denominator. GH Archive itself recorded almost no events from 17:00 UTC on 8 October to 20:00 UTC on 14 October 2025, and its coverage collapses after mid-August 2026. Both fall outside the outcome window, and within it the same under-recorded-hours rule drops 32 hours. The single primary test is the heavy-user gap, with the same treatment, fixed effects, effect window and permutation inference as the main design. Secondary group tests are Holm-adjusted.
+\paragraph{Design.} Before analyzing any outcome data from this period, we committed a pre-analysis plan (\path{docs/confirmation_plan.md} in the replication repository; commit \texttt{17e3ff7}, 3 December 2026). GitHub removed commit messages from public push events at 17:00 UTC on 8 October 2025 \citep{github2025events}, but pushes remain observable. We therefore classify developers once, from the 28 days ending at the last hour with commit messages, and follow the frozen cohorts' pushes from 15 October 2025 to 15 August 2026. Heavy users have at least 40 tagged commits in the 28 days (an average of ten a week, as in the main definition), light users one to 39, other-AI users have other-tool markers and no Claude tag, and controls pushed with no AI markers. Membership is fixed, and members who stop pushing stay in the denominator. GH Archive itself recorded almost no events from 17:00 UTC on 8 October to 20:00 UTC on 14 October 2025, and its coverage collapses after mid-August 2026. Both fall outside the outcome window, and within it the same under-recorded-hours rule drops 32 hours. The single primary test is the heavy-user gap, with the same treatment, fixed effects, effect window and permutation inference as the main design. Secondary group tests are Holm-adjusted.
 
 \input{tab_confirm.tex}
 
@@ -133,12 +136,12 @@ When Claude Code is unavailable, the developers who rely on it most ship less co
 
 \appendix
 \section{Data construction}
-\paragraph{Trailers.} A commit counts as Claude-tagged if its message matches, case-insensitively, \texttt{co-authored-by:\textbackslash s*claude} or \texttt{generated with \textbackslash[?claude code}. Other-AI markers are co-author trailers naming Copilot, Codex, Cursor, Gemini or Devin, ``generated with/by'' lines naming Copilot, Codex, Cursor or Gemini, or a line starting \texttt{aider:}. Public push events list at most 20 commits each; ``listed commits'' counts those.
+\paragraph{Trailers.} A commit counts as Claude-tagged if its message matches, case-insensitively, \texttt{co-authored-by:\textbackslash{}s*claude} or \texttt{generated with \textbackslash{}[?claude code}. Other-AI markers are co-author trailers naming Copilot, Codex, Cursor, Gemini or Devin, ``generated with/by'' lines naming Copilot, Codex, Cursor or Gemini, or a line starting \texttt{aider:}. Public push events list at most 20 commits each; ``listed commits'' counts those.
 
 \paragraph{Missing and dropped hours.} GH Archive has no file for 17:00 and 18:00 UTC on 12 June 2025, or for one further hour in the sample. Under-recorded hours are dropped as described in the data section.
 
 \paragraph{Incidents.} We download every incident from the Statuspage history and incident APIs of status.claude.com and githubstatus.com. Start is the incident's creation time and end its resolution time. Incidents longer than 48 hours (usually degraded-performance notices left open) are excluded. An incident is ``code-scope'' if its affected components include ``Claude API'' or ``Claude Code''; otherwise it is ``app-only''.
 
-\paragraph{Reproduction.} \texttt{make results} reproduces every estimate, figure and number in this paper from the committed derived panels; \texttt{make data panels results} rebuilds from raw GH Archive. All numbers in the text are generated by \texttt{code/export\_numbers.py}.
+\paragraph{Reproduction.} \texttt{make results} reproduces every estimate, figure and number in this paper from the committed derived panels; \texttt{make data panels results} rebuilds from raw GH Archive. All numbers in the text are generated by \path{code/export_numbers.py}.
 
 \end{document}
