@@ -4,10 +4,9 @@
 #   make data-ext  : also download Feb 17 - May 31 2025 (extended sample)
 #   make results-ext: permutation + robustness on 24 Feb - 30 Sep 2025
 #   make results   : all estimates and figures (uses committed derived panels; no download needed)
-#   make paper     : compile paper/main.tex (needs tectonic or latexmk)
 PY ?= python3
 
-.PHONY: data data-ext panels results results-ext paper all
+.PHONY: data data-ext panels results results-ext all
 all: results
 
 data:
@@ -27,12 +26,8 @@ results:
 	$(PY) code/fig_pooled.py
 	$(PY) code/permutation.py
 	$(PY) code/robustness.py
-	$(PY) code/export_numbers.py
 
 # Extended sample: Claude Code launch (24 Feb 2025) to 30 Sep 2025; outputs tagged _ext
 results-ext:
 	AO_START=2025-02-24 AO_TAG=_ext $(PY) code/permutation.py
 	AO_START=2025-02-24 AO_TAG=_ext $(PY) code/robustness.py
-
-paper:
-	cd paper && (tectonic main.tex || latexmk -pdf main.tex)
