@@ -22,6 +22,43 @@ def holm(ps):
     return adj
 
 
+def event_figure(w, sub, ks=tuple(range(-3, 5)), n=500):
+    """Descriptive: heavy users' gap by hour relative to incident onset, with permutation bands (not a test)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    rng = np.random.default_rng(11)
+    fe = w[["date", "how"]].reset_index(drop=True)
+    y = P.residualize(pd.concat([w[["gap_claude_heavy"]].reset_index(drop=True), fe], axis=1), ["gap_claude_heavy"]).values[:, 0]
+
+    def coefs(s_):
+        L = pd.DataFrame(P.lag_matrix(w.ts, s_, ks), columns=[f"k{k}" for k in ks])
+        Lr = P.residualize(pd.concat([L, fe], axis=1), list(L.columns)).values
+        return np.linalg.lstsq(Lr, y, rcond=None)[0]
+
+    actual = coefs(sub)
+    nweeks = int((w.ts.max() - w.ts.min()).days // 7)
+    weeks = np.array([k for k in range(-nweeks, nweeks + 1) if k != 0])
+    draws = []
+    for _ in range(n):
+        p_ = sub.copy(); sh = pd.to_timedelta(rng.choice(weeks, len(p_)) * 7, unit="D")
+        p_["start"] += sh; p_["end"] += sh
+        p_ = p_[(p_.start >= w.ts.min()) & (p_.end <= w.ts.max())]
+        draws.append(coefs(p_))
+    draws = np.array(draws)
+    lo, hi = np.percentile(draws, 2.5, axis=0), np.percentile(draws, 97.5, axis=0)
+    pd.DataFrame({"rel_hour": ks, "effect_pct": 100 * actual, "placebo_lo_pct": 100 * lo, "placebo_hi_pct": 100 * hi}) \
+        .to_csv(ROOT / "output/confirm_event_study.csv", index=False)
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.fill_between(ks, 100 * lo, 100 * hi, color="0.85", label="95% range, re-dated incidents")
+    ax.axhline(0, color="0.4", lw=0.8); ax.axvline(-0.5, color="0.6", ls=":", lw=0.8)
+    ax.plot(ks, 100 * actual, "o-", color="#b2182b", label="Heavy Claude users vs non-AI developers")
+    ax.set_xlabel("Hours relative to incident start"); ax.set_ylabel("Pushes per developer, % difference")
+    ax.set_title("Confirmation sample (Oct 2025 – Aug 2026): pushes around Claude incidents")
+    ax.legend(frameon=False, loc="lower left"); fig.tight_layout()
+    fig.savefig(ROOT / "figures/fig_confirm_event.png", dpi=200); plt.close(fig)
+
+
 def main():
     g = pd.read_csv(ROOT / "data/derived/cohort_hour_panel.csv", parse_dates=["ts"])
     g = F.in_window(g)
@@ -82,6 +119,7 @@ def main():
     r("Cross-placebo: GitHub Copilot incidents", sub=cop)
     L.append(P.run(w, "gap_claude_heavy", None, inc, "Leads -2,-1 jointly zero (Σb² ×10⁴)", lags=(-2, -1, 0, 1, 2, 3),
                    pick=(-2, -1), stat="joint", sub=main_sub))
+    event_figure(w, main_sub)
     (ROOT / "output/results_confirmation.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 
