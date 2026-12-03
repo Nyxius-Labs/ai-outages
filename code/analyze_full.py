@@ -152,8 +152,13 @@ def main():
              "L0 = same hour; L1..L3 = 1-3 hours after; Lm1, Lm2 = 1-2 hours before (leads; should be ~0).", ""]
     res = {}
     for yv, lab in [("y", "Claude-trailer commits"), ("y_other", "Other-AI commits (placebo outcome)")]:
-        f = f"{yv} ~ " + " + ".join(terms) + " + l_listed + C(date) + C(how)"
-        m = smf.ols(f, data=s).fit(cov_type="HAC", cov_kwds={"maxlags": 24})
+        # Frisch-Waugh: partial out date and hour-of-week FE first, then OLS with Newey-West SEs on the
+        # residualized regressors (HAC with ~320 FE dummies in the model is numerically degenerate).
+        from permutation import residualize
+        cols = [yv, "l_listed"] + terms
+        R = residualize(s[cols + ["date", "how"]].reset_index(drop=True), cols)
+        f = f"{yv} ~ 0 + " + " + ".join(terms) + " + l_listed"
+        m = smf.ols(f, data=R).fit(cov_type="HAC", cov_kwds={"maxlags": 24})
         res[yv] = m
         lines += [f"## {lab}", "", "| Treatment | " + " | ".join(["Lead 2", "Lead 1", "Same hour", "Lag 1", "Lag 2", "Lag 3"]) + " |",
                   "|---|" + "---|" * 6]
