@@ -2,7 +2,7 @@
 
 Research repo (Nyx(ius) Labs). It asks how much public software output depends on AI coding agents being available, using Claude service incidents as short, exogenous removals of the tool, measured on GitHub.
 
-**Status (2026-12-02):** working-paper draft (`paper/main.tex`).
+**Status (2026-12-02):** analysis code and results. The working paper lives on the `paper-draft` branch (`paper/`).
 - **Robust:** major/critical incidents cut Claude-tagged commits by about 13% (p = 0.02 main sample; p = 0.005 weighted, Feb–Sep), with no catch-up. Leads are jointly zero, leave-one-out estimates range −14 to −11, and the claude.ai-only and Copilot placebos are null.
 - **Suggestive:** heavy users' total pushes fall about 8.5% vs non-AI developers (p ≈ 0.10–0.12). All users and light users show no significant effect.
 - **Next:** follow pre-Oct-2025 classified developers' pushes into 2026 (most promising); Codex incidents as a second first stage.
@@ -22,21 +22,23 @@ code/
   permutation.py      pooled pre-specified test, developer groups (π, ρ), WLS, permutation p-values
   robustness.py       windows, leads (joint test), sample splits, severity, placebos, leave-one-out
   groups_io.py        loads the group panel (all/heavy/light Claude users, other-AI, controls)
-  export_numbers.py   writes paper/numbers.tex and paper/tab_*.tex from output/ (no hand-typed numbers)
   analyze.py          original 3-event pilot (superseded; kept for the record)
 data/
   status/             status-page incident JSON (Claude, Copilot), as fetched 2026-12-02
   derived/            hourly_series.csv, group_hour_panel.csv (small; committed)
   hourly_full/        per-actor hourly summaries (~0.5 GB; gitignored; `make data` rebuilds)
-output/  figures/  paper/  docs/pilot_notes.md
+output/  figures/  docs/pilot_notes.md
 ```
+
+## Branches
+- `main`: data pipeline, analysis code, results, figures.
+- `paper-draft`: everything on `main` plus the working paper (`paper/`, `code/export_numbers.py`, `make paper`). Merge `main` into it to pick up analysis changes.
 
 ## Reproduce
 ```bash
 pip install -r requirements.txt
-make results     # main sample: estimates, figures and paper numbers from the committed derived panels
+make results     # main sample: estimates and figures from the committed derived panels
 make results-ext # extended sample (outputs *_ext.md)
-make paper       # needs tectonic or latexmk (or upload paper/ + figures/ to Overleaf)
 # full rebuild from raw GH Archive (about 3 hours, about 270 GB streamed):
 make data data-ext panels results results-ext
 ```
