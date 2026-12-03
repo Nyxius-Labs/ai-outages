@@ -18,12 +18,13 @@ Sample 2025-06-01 to 2025-09-30; 27 pooled incidents; 500 permutation draws per 
 | Minor (API/Claude Code) | -2.2% | [-5.1, +5.3] | 0.458 |
 | Placebo: major/critical claude.ai-only incidents | +4.9% | [-26.4, +27.0] | 0.552 |
 | Cross-placebo: GitHub Copilot incidents | +3.4% | [-24.3, +19.6] | 0.712 |
+| Drop 31 hours with GitHub incidents (Git ops/API/webhooks) | -10.9% | [-9.5, +10.1] | 0.036 |
 
 ## Joint test of leads
 
 | Test | Statistic (Σb², ×10⁴) | Placebo 95th pct | Permutation p |
 |---|---|---|---|
-| Leads -2 and -1 jointly zero | stat 56.4 | 95th pct 157.9 | 0.284 |
+| Leads -2 and -1 jointly zero | stat 56.4 | 95th pct 175.3 | 0.260 |
 
 ## Leave one incident out (lags 0+1, no permutation)
 

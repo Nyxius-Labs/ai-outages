@@ -122,6 +122,14 @@ def main():
     r(f"Drop {gh.sum()} hours with GitHub incidents (added after plan)", sub=main_sub, keep=~gh)
     L.append(P.run(w, "gap_claude_heavy", None, inc, "Leads -2,-1 jointly zero (Σb² ×10⁴)", lags=(-2, -1, 0, 1, 2, 3),
                    pick=(-2, -1), stat="joint", sub=main_sub))
+    ALL = (-3, -2, -1, 0, 1, 2, 3, 4)
+    L += ["", "## Post-hoc (added after seeing the primary result; not part of the plan)", "",
+          "The event-time profile shows negative (individually insignificant) coefficients in the 1-3 hours before the "
+          "posted incident start, consistent with status pages posting incidents after errors begin.", "",
+          "| Specification | Effect | Placebo 95% range | Permutation p |", "|---|---|---|---|"]
+    r("Lags 0+1, with leads -3..-1 and lags 2..4 in the model", lags=ALL, pick=(0, 1), sub=main_sub)
+    r("Total, hours -3..+4 summed", lags=ALL, pick=ALL, sub=main_sub)
+    r("Hours +2..+4 summed (catch-up)", lags=ALL, pick=(2, 3, 4), sub=main_sub)
     event_figure(w, main_sub)
     (ROOT / "output/results_confirmation.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))

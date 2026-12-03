@@ -230,7 +230,10 @@ if cf.exists():
                          ("CAll", "All Claude users' pushes", True), ("CLight", "Light Claude users' pushes", True),
                          ("COther", "Other-AI users' pushes", True), ("CCatch", "Lags 0-3 summed", False),
                          ("CCrit", "Critical only", False), ("CMajor", "Major only", False),
-                         ("CApp", "Placebo treatment", False), ("CCop", "Cross-placebo", False)]:
+                         ("CApp", "Placebo treatment", False), ("CCop", "Cross-placebo", False),
+                         ("CGH", "Drop ", False), ("CLagZero", "Lag 0 only", False),
+                         ("CLeadsIn", "Lags 0+1, with leads", False), ("CTotal", "Total, hours", False),
+                         ("CPost", "Hours +2..+4", False)]:
         try:
             e_, lo_, hi_, p_, h_ = crow(pre, hc)
         except KeyError:
