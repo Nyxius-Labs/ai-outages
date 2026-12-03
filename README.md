@@ -31,6 +31,10 @@ data/
 output/  figures/  paper/  docs/pilot_notes.md
 ```
 
+## Branches
+- `main`: data pipeline, analysis code, results, figures.
+- `paper-draft` (this branch): `main` plus the working paper (`paper/`, `code/export_numbers.py`, `make paper`). Merge `main` in to pick up analysis changes.
+
 ## Reproduce
 ```bash
 pip install -r requirements.txt
