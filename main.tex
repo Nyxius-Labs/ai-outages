@@ -75,7 +75,7 @@ where $C_h$ is the number of Claude-tagged commits pushed, $D_h\in[0,1]$ is the 
 \section{Results}
 
 \begin{figure}[t]\centering
-\includegraphics[width=.9\linewidth]{figs/fig_headline_pooled.png}
+\includegraphics[width=.9\linewidth]{figs/fig_headline_paper.pdf}
 \caption{Claude-tagged commits around major/critical incidents affecting the API or Claude Code. Coefficients from the aggregate design with pooled treatment, converted to percent. The shaded band is the 2.5--97.5 percentile range of the same coefficients across 500 re-datings of the incidents.}\label{fig:headline}
 \end{figure}
 
@@ -106,7 +106,7 @@ where $C_h$ is the number of Claude-tagged commits pushed, $D_h\in[0,1]$ is the 
 Figure~\ref{fig:confirm} shows the hour-by-hour profile. Coefficients one to three hours before the posted start are negative, though each is inside its placebo band, and a joint test of the two leads in the plan gives $p=\pCLeads$. As in the main sample, this fits the posted incident start lagging the onset of errors. In checks added after seeing the primary result, the effect in the incident hour and the next remains significant with three leads and three further lags in the model (\effCLeadsIn{}, $p=\pCLeadsIn$). The full window from three hours before to four after sums to \effCTotal{} ($p=\pCTotal$). The hours after the incident show no catch-up (\effCPost{}, $p=\pCPost$).
 
 \begin{figure}[t]\centering
-\includegraphics[width=.9\linewidth]{figs/fig_confirm_event.png}
+\includegraphics[width=.9\linewidth]{figs/fig_confirm_paper.pdf}
 \caption{Confirmation sample: pushes per developer of heavy Claude users relative to non-AI developers, by hour relative to the posted start of major/critical incidents touching the API or Claude Code (October 2025 -- August 2026). The shaded band is the 2.5--97.5 percentile range across 500 re-datings of the incidents. Descriptive; the pre-registered test is in Table~\ref{tab:confirm}.}\label{fig:confirm}
 \end{figure}
 
