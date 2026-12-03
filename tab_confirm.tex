@@ -1,0 +1,20 @@
+\begin{table}[t]\centering\small
+\caption{Confirmation sample: frozen cohorts, October 2025 -- August 2026}\label{tab:confirm}
+\begin{tabular}{lrcrr}\toprule
+ & Effect & Placebo 95\% range & Perm.\ $p$ & Holm $p$\\\midrule
+\multicolumn{5}{l}{\emph{Primary (pre-registered)}}\\
+\textbf{Heavy Claude users' pushes vs.\ controls} & $-11.3$ & $[-6.9, +8.3]$ & 0.009 &  \\
+\multicolumn{5}{l}{\emph{Secondary and placebo group (Holm-adjusted)}}\\
+All Claude users & $-3.7$ & $[-3.5, +3.7]$ & 0.047 & 0.141 \\
+Light Claude users & $-1.5$ & $[-3.2, +3.6]$ & 0.399 & 0.399 \\
+Other-AI users (placebo) & $+3.1$ & $[-4.0, +4.3]$ & 0.120 & 0.240 \\
+\multicolumn{5}{l}{\emph{Heavy users, other specifications}}\\
+Lags 0--3 summed (catch-up) & $-8.7$ & $[-8.8, +9.7]$ & 0.069 &  \\
+Critical incidents only & $-4.8$ & $[-24.8, +22.1]$ & 0.608 &  \\
+Major incidents only & $-12.1$ & $[-7.7, +8.1]$ & 0.007 &  \\
+Placebo: claude.ai-only incidents & $+3.1$ & $[-11.4, +10.8]$ & 0.581 &  \\
+Cross-placebo: GitHub Copilot incidents & $-1.8$ & $[-8.1, +11.1]$ & 0.668 &  \\
+\bottomrule\end{tabular}
+\begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
+Notes: Specification fixed in a pre-analysis plan committed before the outcome data were analyzed. Cohorts are classified once from the 28 days before 8 October 2025 (heavy: $\geq$40 tagged commits; light: 1--39). Outcome: log pushes per cohort member minus the same for controls, hourly; effect is the sum of lag-0 and lag-1 coefficients on exposure to major/critical incidents touching the API or Claude Code, $\times100$; date and hour-of-week fixed effects; 1{,}000 permutation re-datings.
+\end{minipage}\end{table}
