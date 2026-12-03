@@ -4,6 +4,6 @@ This branch holds only the files Overleaf needs. Analysis code, data and results
 
 - `main.tex`, `refs.bib`: the paper.
 - `numbers.tex`, `tab_*.tex`: **generated**, don't edit by hand. On `main`, run `make results` and copy `output/tex/*` here.
-- `figs/fig_headline_paper.pdf`: copied from `main`'s `figures/`.
+- `figs/*_paper.pdf`: copied from `main`'s `figures/` (event-time and permutation figures).
 
 Compile `main.tex` with pdfLaTeX (natbib + plainnat), or locally with `~/.local/bin/tectonic main.tex` (installed 2026-12-03). The PDF is gitignored.
