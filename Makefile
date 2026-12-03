@@ -6,7 +6,7 @@
 #   make results   : all estimates and figures (uses committed derived panels; no download needed)
 PY ?= python3
 
-.PHONY: data data-ext panels results results-ext all
+.PHONY: data data-ext data-conf panels panels-conf results results-ext confirm all
 all: results
 
 data:
@@ -14,6 +14,9 @@ data:
 
 data-ext:
 	bash code/fetch_full.sh code/hours_ext.txt
+
+data-conf:
+	bash code/fetch_full.sh code/hours_conf.txt
 
 panels:
 	$(PY) code/build_groups.py
@@ -32,3 +35,12 @@ results:
 results-ext:
 	AO_START=2025-02-24 AO_TAG=_ext $(PY) code/permutation.py
 	AO_START=2025-02-24 AO_TAG=_ext $(PY) code/robustness.py
+
+# Confirmation sample (docs/confirmation_plan.md): frozen cohorts, Oct 2025 - Aug 2026
+panels-conf:
+	$(PY) code/build_cohort.py
+	rm -f data/derived/hourly_series.csv
+	AO_REBUILD=1 $(PY) -c "import sys; sys.path.insert(0,'code'); import analyze_full as F; F.hourly_series()"
+
+confirm:
+	$(PY) code/confirm.py
