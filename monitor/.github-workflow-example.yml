@@ -1,0 +1,79 @@
+# Daily refresh of the AI reliability page (example; NOT enabled).
+#
+# Where it goes: copy this file to the SITE repo (brandonyee-cs/nyxius-labs) as
+#   .github/workflows/ai-reliability.yml
+# It checks out the public Nyxius-Labs/ai-outages repo next to the site, runs monitor/build.py,
+# copies data.json to ai-reliability/data.json and commits it to the site's main branch.
+# Netlify then redeploys the site as it does for any push.
+#
+# Secrets: none. The status-page feeds are public, ai-outages is public (read-only checkout), and the
+# commit uses the built-in GITHUB_TOKEN with `contents: write` on the site repo.
+#
+# State: the incident store (monitor/data/incidents.json) is kept between runs with actions/cache.
+# On a cache miss (first run, or after 7 days without a run) the job starts from the store committed
+# in ai-outages and fills the gap from the providers' recent feeds. Recent-only feeds (Mistral, xAI,
+# OpenRouter) keep about 50 incidents, so a gap of more than a few weeks loses incidents on those pages:
+# refresh the committed store in ai-outages now and then (python3 monitor/build.py, commit monitor/data).
+#
+# Failure points:
+#   - A provider changes its status-page platform or feed format: build.py logs the error, keeps that
+#     provider's stored incidents, marks it "last fetch failed" on the page, and the job still succeeds.
+#     The job fails only if every provider fails (network outage on the runner).
+#   - A provider blocks automated requests (Mistral's history page and OpenRouter's JSON API already do).
+#   - incident.io limits history windows to ~92 days; sources.py uses 60-day windows.
+#   - Push conflicts if someone commits to the site's main at the same moment: the job retries once.
+#   - Scheduled workflows in a repo with no activity for 60 days are paused by GitHub.
+name: ai-reliability-data
+
+on:
+  schedule:
+    - cron: "17 6 * * *"     # 06:17 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ai-reliability-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v4
+
+      - name: Check out ai-outages (monitor code and committed store)
+        uses: actions/checkout@v4
+        with:
+          repository: Nyxius-Labs/ai-outages
+          ref: main
+          path: _ai-outages
+          sparse-checkout: |
+            monitor
+            data/status
+
+      - name: Restore the incident store
+        uses: actions/cache@v4
+        with:
+          path: _ai-outages/monitor/data
+          key: ai-reliability-store-${{ github.run_id }}
+          restore-keys: ai-reliability-store-
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build data.json (standard library only)
+        run: python3 _ai-outages/monitor/build.py --site-out ai-reliability/data.json
+
+      - name: Commit if changed
+        run: |
+          git config user.name "ai-reliability-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ai-reliability/data.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "ai-reliability: daily data refresh"
+          git push || (git pull --rebase && git push)

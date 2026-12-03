@@ -6,7 +6,7 @@
 #   make results   : all estimates and figures (uses committed derived panels; no download needed)
 PY ?= python3
 
-.PHONY: data data-ext data-conf panels panels-conf results results-ext confirm all
+.PHONY: data data-ext data-conf panels panels-conf results results-ext confirm all monitor
 all: results
 
 data:
@@ -46,3 +46,8 @@ panels-conf:
 confirm:
 	$(PY) code/confirm.py
 	$(PY) code/fig_paper.py
+
+# AI reliability monitor (status pages of AI providers; standard library only)
+monitor:
+	$(PY) monitor/build.py
+	$(PY) monitor/check_site.py

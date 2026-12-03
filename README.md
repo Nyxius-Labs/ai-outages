@@ -30,6 +30,7 @@ data/
   derived/            hourly_series.csv, group_hour_panel.csv (small; committed)
   hourly_full/        per-actor hourly summaries (~0.5 GB; gitignored; `make data` rebuilds)
 output/  figures/  docs/pilot_notes.md
+monitor/              daily AI reliability monitor: status-page incidents for 11 AI providers -> monitor/site/data.json (see monitor/README.md)
 ```
 
 ## Branches
