@@ -1,4 +1,0 @@
-python3 code/build_groups.py
-rm -f data/derived/hourly_series.csv
-AO_REBUILD=1 python3 -c "import sys; sys.path.insert(0,'code'); import analyze_full as F; F.hourly_series()"
-EXIT 0

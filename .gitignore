@@ -1,15 +1,9 @@
-# Large/regenerable data (rebuild with `make data`)
-data/hourly_full/
-data/raw/
-# Python / LaTeX artifacts
-__pycache__/
-*.pyc
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.bbl
-paper/*.blg
-paper/*.fdb_latexmk
-paper/*.fls
-paper/*.synctex.gz
-output/run_all.log
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.pdf
