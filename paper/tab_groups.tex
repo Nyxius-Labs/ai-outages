@@ -1,0 +1,16 @@
+\begin{table}[t]\centering\small
+\caption{Developer output during incidents}\label{tab:groups}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrrrr}\toprule
+ & & \multicolumn{2}{c}{Jun--Sep, OLS} & \multicolumn{2}{c}{Feb--Sep, OLS} & \multicolumn{2}{c}{Feb--Sep, WLS}\\
+Group & Outcome & effect & $p$ & effect & $p$ & effect & $p$\\\midrule
+All Claude users & Tagged commits per member ($\pi$) & $-13.1$ & 0.029 & $-11.0$ & 0.228 & $-12.9$ & 0.017 \\
+ & Pushes, relative to non-AI ($\rho$) & $-5.8$ & 0.239 & $-2.2$ & 0.753 & $-4.9$ & 0.214 \\
+Heavy users ($\geq$10 tagged/week) & Tagged commits per member ($\pi$) & $-12.4$ & 0.097 & $-30.2$ & 0.022 & $-14.8$ & 0.018 \\
+ & Pushes, relative to non-AI ($\rho$) & $-8.5$ & 0.118 & $-18.3$ & 0.088 & $-8.5$ & 0.097 \\
+Light users (1--9 tagged/week) & Tagged commits per member ($\pi$) & $-16.1$ & 0.029 & $+17.1$ & 0.108 & &  \\
+ & Pushes, relative to non-AI ($\rho$) & $-3.6$ & 0.590 & $+1.9$ & 0.822 & &  \\
+Other-AI users (placebo) & Pushes, relative to non-AI & $+2.8$ & 0.539 & $-2.9$ & 0.569 & & \\
+\bottomrule\end{tabular}}
+\begin{minipage}{.97\linewidth}\footnotesize\vspace{3pt}
+Notes: Effects are the sum of coefficients at lags 0 and 1 on pooled exposure to major/critical incidents touching the API or Claude Code, in log points; permutation $p$-values from 1{,}000 re-datings. Groups are formed from each developer's previous 168 hours. $\pi$: $\log$ of (Claude-tagged commits $+1$) per group member. $\rho$: $\log$ pushes per member of the group minus the same for developers with no AI markers, same hour. Date and hour-of-week fixed effects. WLS weights hours by lagged group size. The extended sample starts at Claude Code's research preview (24 February 2025), when groups were small.
+\end{minipage}\end{table}
