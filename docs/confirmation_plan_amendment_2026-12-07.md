@@ -24,3 +24,13 @@ Several analyses are not part of the plan. All were run after the primary result
 
 ## 4. Treatment timing
 The plan does not say what an incident's start time means. In the status-page data, the start time of every treated incident equals its posting time. That is the time used, both in the registered test and everywhere else.
+
+## 5. What was on disk when the plan was pushed
+The plan says it was written "before any outcome data from the confirmation window was analyzed (the data download was still running)". That is accurate as far as the record shows: the first results commit came 84 minutes after the plan push, and the download finished at 03:23 UTC. But the per-actor hourly files are stamped with when they were written, and those stamps show that files from 1 October to about 5 November 2025 were already on disk before the push at 02:41 UTC. That is roughly the first three weeks of the outcome window. Nothing in the repository computes an outcome from them before the plan, but their existence should be stated.
+
+## 6. Robustness reported after the result (summary, not part of the plan)
+The paper reports the registered result with checks made afterwards (`output/results_audit.md`, `output/results_shifts.md`, `output/results_capped.md`). In brief:
+- the drop holds for the window ending 30 June 2026;
+- moving incidents by hours instead of weeks gives too many significant estimates, so the registered p-value overstates the evidence;
+- the hours before the posted start show a dip in some models;
+- about half of the drop comes from hours with many pushes per developer.

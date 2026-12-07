@@ -2,7 +2,7 @@
 
 **Title:** When the Model Goes Down: AI Outages and Software Output
 
-**Abstract:** in `ssrn_abstract.txt` (158 words, 908 characters; rewritten 2026-12-07 after the rigor audit). SSRN's form takes plain text. It is shorter than the arXiv abstract because SSRN shows the abstract on the landing page above the download button, and economists skim it there.
+**Abstract:** in `ssrn_abstract.txt` (169 words, 983 characters; rewritten 2026-12-07 after the rigor audit). SSRN's form takes plain text. It is shorter than the arXiv abstract because SSRN shows the abstract on the landing page above the download button, and economists skim it there.
 
 **Keywords** (SSRN asks for a comma-separated list):
 

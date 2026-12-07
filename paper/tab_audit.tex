@@ -9,17 +9,29 @@ Newey--West, 168 lags & & & $[\auNWWlo, \auNWWhi]$ \\
 \multicolumn{4}{l}{\emph{B. Hours $-3$ to $+4$ in the model}}\\
 Three hours before the posted start & $\auEvPre$ & $\auEvPreP$ & $[\auEvPreLo, \auEvPreHi]$ \\
 Incident hour and next & $\auEvMain$ & $\auEvMainP$ & $[\auEvMainLo, \auEvMainHi]$ \\
+Hours $-3$ to $-1$, every incident capped at 1 hour & $\auCapPre$ & $\auCapPreP$ & $[\auCapPreLo, \auCapPreHi]$ \\
 Hours $+2$ to $+4$ (catch-up) & $\auEvPost$ & $\auEvPostP$ & $[\auEvPostLo, \auEvPostHi]$ \\
-\multicolumn{4}{l}{\emph{C. Hours $-3$ to $+24$ in the model}}\\
+\multicolumn{4}{l}{\emph{C. Event study, one marker at the posted hour (hours $-6$ to $+24$)}}\\
+Three hours before the posted start & $\auOnPreThree$ & $\auOnPreThreeP$ & $[\auOnPreThreeLo, \auOnPreThreeHi]$ \\
+Incident hour and next & $\auOnMain$ & $\auOnMainP$ & $[\auOnMainLo, \auOnMainHi]$ \\
+Hours $+2$ to $+24$ (catch-up) & $\auOnPostLong$ & $\auOnPostLongP$ & $[\auOnPostLongLo, \auOnPostLongHi]$ \\
+\multicolumn{4}{l}{\emph{D. Exposure, hours $-3$ to $+24$ in the model}}\\
+Incident hour and next & $\auLongMain$ & $\auLongMainP$ & $[\auLongMainLo, \auLongMainHi]$ \\
 Hours $+2$ to $+24$ (catch-up) & $\auLongPost$ & $\auLongPostP$ & $[\auLongPostLo, \auLongPostHi]$ \\
-\multicolumn{4}{l}{\emph{D. Registered statistic, other samples and fixed effects}}\\
+\multicolumn{4}{l}{\emph{E. Registered statistic, other samples, outcomes and fixed effects}}\\
+Window ends 30 June 2026 & $\auJun$ & $\auJunP$ & \\
 Window ends 31 July 2026 & $\auJul$ & $\auJulP$ & \\
+Share of members who push & $\auActive$ & $\auActiveP$ & \\
+At most 10 pushes per developer-hour & $\auCapTen$ & $\auCapTenP$ & \\
+Drop incidents longer than 6 hours & $\auShort$ & $\auShortP$ & \\
+Incidents capped at 3 hours & $\auCap$ & $\auCapP$ & \\
 Hour-of-week $\times$ month fixed effects & $\auHowMonth$ & $\auHowMonthP$ & \\
 October 2025 -- February 2026 & $\auPerA$ & $\auPerAP$ & \\
 March -- May 2026 & $\auPerB$ & $\auPerBP$ & \\
 June -- August 2026 & $\auPerC$ & $\auPerCP$ & \\
 All incidents moved by one common week shift & & $\auJointP$ & \\
+\multicolumn{4}{l}{\emph{F. All incidents moved by hours ($\pm6,12,24,48,72$): \shSig{} of \shN{} shifts give $p\le0.05$}}\\
 \bottomrule\end{tabular}
 \begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
-Notes: Heavy users' gap in pushes, October 2025 to August 2026, log points $\times100$. None of these checks was in the plan; all were run after the registered result was known (\path{code/audit_checks.py}). Permutation $p$-values use the registered re-dating scheme with 1{,}000 draws (own seed). Intervals in panels B and C are Newey--West (24 lags). The inverted interval assumes a constant additive effect in the incident hour. The common-shift test uses every week shift that keeps at least half of the incidents in the window.
+Notes: Heavy users' gap in pushes, October 2025 to August 2026, log points $\times100$. None of these checks was in the plan; all were run after the registered result was known (\path{code/audit_checks.py}). Permutation $p$-values use the registered re-dating scheme with 1{,}000 draws from a different seed than the registered test, so panel A's $p$ differs from Table~\ref{tab:confirm}'s by Monte Carlo error. Intervals in panels B--D are Newey--West (24 lags). The inverted interval assumes a constant additive effect in the incident hour. The common-shift test uses every week shift that keeps at least half of the incidents in the window.
 \end{minipage}\end{table}

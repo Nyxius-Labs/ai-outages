@@ -18,7 +18,9 @@ Hunt Allcott, Allan Collard-Wexler, and Stephen~D. O'Connell.
 {Anthropic}.
 \newblock {Claude Code} settings reference: Attribution.
 \newblock \url{https://code.claude.com/docs/en/settings-reference}, 2026.
-\newblock Accessed December 2026.
+\newblock Accessed December 2026. The page now documents a co-author line that
+  names the model; the 2025 default described in the text is no longer shown
+  there.
 
 \bibitem[Becker et~al.(2025)Becker, Rush, Barnes, and
   Rein]{becker2025measuring}

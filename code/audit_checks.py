@@ -83,7 +83,8 @@ class Model:
         out = {}
         for name, kw in [("nw24", dict(cov_type="HAC", cov_kwds={"maxlags": 24})),
                          ("nw168", dict(cov_type="HAC", cov_kwds={"maxlags": 168})),
-                         ("week", dict(cov_type="cluster", cov_kwds={"groups": pd.factorize(self.df.week)[0]}))]:
+                         ("week", dict(cov_type="cluster", cov_kwds={"groups": pd.factorize(self.df.week)[0]})),
+                         ("week7", dict(cov_type="cluster", cov_kwds={"groups": ((self.df.ts - self.df.ts.min()).dt.days // 7).values}))]:
             m = sm.OLS(self.y, X).fit(**kw)
             res = {}
             for lab, pick in picks.items():
@@ -121,17 +122,18 @@ def _chunk(args):
 
 
 NWORK = int(os.environ.get("AO_WORKERS", 4))
+NCHUNK = 10
 
 
 def perm(model, sub, picks, n=NDRAW, extra=None, seed=SEED):
     """Placebo draws of each picked sum (and of the same sums for extra outcome columns, for test inversion).
-    Draws are split into NWORK chunks with seeds (seed, chunk), so results do not depend on scheduling."""
+    Draws are split into NCHUNK fixed chunks with seeds (seed, chunk), so results do not depend on the number of workers."""
     from concurrent.futures import ProcessPoolExecutor
     Y = model.y[:, None] if extra is None else np.column_stack([model.y, extra])
     act = model.coefs(sub, Y)
-    sizes = [n // NWORK + (i < n % NWORK) for i in range(NWORK)]
+    sizes = [n // NCHUNK + (i < n % NCHUNK) for i in range(NCHUNK)]   # fixed chunks: draws do not depend on NWORK
     with ProcessPoolExecutor(NWORK) as ex:
-        parts = list(ex.map(_chunk, [(model, sub, Y, [seed, i], s) for i, s in enumerate(sizes)]))
+        parts = list(ex.map(_chunk, [(model, sub, Y, [int(x) for x in np.atleast_1d(seed)] + [i], s) for i, s in enumerate(sizes)]))
     draws = np.array([b for part in parts for b in part])   # n x nlags x ncols
     res = {}
     for lab, pick in picks.items():
@@ -180,10 +182,12 @@ def main():
     L += ["## 1. Registered effect (lags 0+1) with confidence intervals", "",
           "| Method | Effect | SE | 95% CI |", "|---|---|---|---|",
           f"| Permutation (this seed) | {100*a_y:+.1f} | p = {pval(a_y, d_y):.3f} | inverted test: [{100*inv[0]:+.1f}, {100*inv[1]:+.1f}] |"]
-    for k, lab in [("nw24", "Newey-West, 24 lags"), ("nw168", "Newey-West, 168 lags"), ("week", "Clustered by ISO week")]:
+    for k, lab in [("nw24", "Newey-West, 24 lags"), ("nw168", "Newey-West, 168 lags"), ("week", "Clustered by ISO week (Mon-Sun)"),
+                   ("week7", "Clustered by 7-day blocks from the window start (Wed-Tue)")]:
         e, s = se[k]["s"]
         L.append(f"| {lab} | {100*e:+.1f} | {100*s:.1f} | {ci(e, s)} |")
-    L += ["", f"In percent: exp({a_y:.3f}) - 1 = {100*(np.exp(a_y)-1):.1f}%. The inverted permutation interval assumes a "
+    L += ["", "Week-clustered SEs depend on where the weeks start (44 clusters); the Newey-West and permutation intervals do not.",
+          f"In percent: exp({a_y:.3f}) - 1 = {100*(np.exp(a_y)-1):.1f}%. The inverted permutation interval assumes a "
           "constant additive effect placed in the incident hour.", ""]
 
     # 2. Event-time models
@@ -208,13 +212,26 @@ def main():
             M.update({f"au{key}": f"{100*e:.1f}", f"au{key}P": f"{pval(e, d):.3f}",
                       f"au{key}Lo": f"{100*(e2-1.96*s2):.1f}", f"au{key}Hi": f"{100*(e2+1.96*s2):.1f}"})
     L.append("")
+    cap1 = sub.copy(); cap1["end"] = np.minimum(cap1.end, cap1.start + pd.Timedelta(hours=1))
+    m = Model(w, "gap", (-3, -2, -1, 0, 1, 2, 3, 4))
+    pk = {"pre": (-3, -2, -1), "s01": (0, 1)}
+    pr = perm(m, cap1, pk); se = m.ses(cap1, pk)
+    L += ["### Exposure model, hours -3..+4, every incident capped at 1 hour", "",
+          "| Sum | Effect | Perm. p | 95% CI (NW 24) |", "|---|---|---|---|"]
+    for lab, nm, key in [("pre", "hours -3..-1", "CapPre"), ("s01", "hours 0..+1", "CapMain")]:
+        e = pr[lab][0][0]; d = pr[lab][1][:, 0]
+        L.append(f"| {nm} | {100*e:+.1f} | {pval(e, d):.3f} | {ci(*se['nw24'][lab])} |")
+        e2, s2 = se["nw24"][lab]
+        M.update({f"au{key}": f"{100*e:.1f}", f"au{key}P": f"{pval(e, d):.3f}",
+                  f"au{key}Lo": f"{100*(e2-1.96*s2):.1f}", f"au{key}Hi": f"{100*(e2+1.96*s2):.1f}"})
+    L.append("")
     L += ["### Event-time dummies (hour of the posted start), hours -6..+24", "",
           "Regressor k = 1 if a treated incident was posted in hour h-k; long incidents count once, at their start.", "",
           "| Sum | Effect | Perm. p | 95% CI (NW 24) | 95% CI (week clusters) |", "|---|---|---|---|---|"]
-    picks = {"pre": tuple(range(-6, 0)), "s01": (0, 1), "post": (2, 3, 4), "post24": tuple(range(2, 25))}
+    picks = {"pre": tuple(range(-6, 0)), "pre3": (-3, -2, -1), "s01": (0, 1), "post": (2, 3, 4), "post24": tuple(range(2, 25))}
     m = Model(w, "gap", tuple(range(-6, 25)), onset=True)
     pr = perm(m, sub, picks); se = m.ses(sub, picks)
-    for lab, nm, key in [("pre", "hours -6..-1", "Pre"), ("s01", "hours 0..+1", "Main"), ("post", "hours +2..+4", "Post"),
+    for lab, nm, key in [("pre", "hours -6..-1", "Pre"), ("pre3", "hours -3..-1", "PreThree"), ("s01", "hours 0..+1", "Main"), ("post", "hours +2..+4", "Post"),
                          ("post24", "hours +2..+24", "PostLong")]:
         e = pr[lab][0][0]; d = pr[lab][1][:, 0]
         L.append(f"| {nm} | {100*e:+.1f} | {pval(e, d):.3f} | {ci(*se['nw24'][lab])} | {ci(*se['week'][lab])} |")
@@ -238,6 +255,8 @@ def main():
 
     end = pd.Timestamp("2026-08-01", tz="UTC")
     variant("Window ends 31 Jul 2026", "Jul", w[w.ts < end], sub[sub.end < end])
+    end6 = pd.Timestamp("2026-07-01", tz="UTC")
+    variant("Window ends 30 Jun 2026", "Jun", w[w.ts < end6], sub[sub.end < end6])
     wa = w.copy(); wa["gap"] = wa.act_gap
     variant("Outcome: share of members who push (each account counts once)", "Active", wa, sub)
     variant("Drop incidents longer than 6 hours", "Short", w, sub[sub.hours <= 6])
