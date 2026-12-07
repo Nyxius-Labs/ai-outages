@@ -1,0 +1,42 @@
+\begin{table}[t]\centering\small
+\caption{Checks of the registered result made after it was known}\label{tab:audit}
+\begin{tabular}{lrrc}\toprule
+ & Effect & Perm.\ $p$ & 95\% interval\\\midrule
+\multicolumn{4}{l}{\emph{A. Registered effect (incident hour and next), other intervals}}\\
+Inverted permutation test (constant effect) & $\auEff$ & $\auP$ & $[\auInvlo, \auInvhi]$ \\
+Newey--West, 24 lags & & & $[\auNWlo, \auNWhi]$ \\
+Newey--West, 168 lags & & & $[\auNWWlo, \auNWWhi]$ \\
+\multicolumn{4}{l}{\emph{B. Hours $-3$ to $+4$ in the model}}\\
+Three hours before the posted start & $\auEvPre$ & $\auEvPreP$ & $[\auEvPreLo, \auEvPreHi]$ \\
+Incident hour and next & $\auEvMain$ & $\auEvMainP$ & $[\auEvMainLo, \auEvMainHi]$ \\
+Hours $-3$ to $-1$, every incident capped at 1 hour & $\auCapPre$ & $\auCapPreP$ & $[\auCapPreLo, \auCapPreHi]$ \\
+Hours $+2$ to $+4$ (catch-up) & $\auEvPost$ & $\auEvPostP$ & $[\auEvPostLo, \auEvPostHi]$ \\
+\multicolumn{4}{l}{\emph{C. Event study, one marker at the posted hour (hours $-6$ to $+24$)}}\\
+Three hours before the posted start & $\auOnPreThree$ & $\auOnPreThreeP$ & $[\auOnPreThreeLo, \auOnPreThreeHi]$ \\
+Incident hour and next & $\auOnMain$ & $\auOnMainP$ & $[\auOnMainLo, \auOnMainHi]$ \\
+Hours $+2$ to $+24$ (catch-up) & $\auOnPostLong$ & $\auOnPostLongP$ & $[\auOnPostLongLo, \auOnPostLongHi]$ \\
+\multicolumn{4}{l}{\emph{D. Exposure, hours $-3$ to $+24$ in the model}}\\
+Incident hour and next & $\auLongMain$ & $\auLongMainP$ & $[\auLongMainLo, \auLongMainHi]$ \\
+Hours $+2$ to $+24$ (catch-up) & $\auLongPost$ & $\auLongPostP$ & $[\auLongPostLo, \auLongPostHi]$ \\
+\multicolumn{4}{l}{\emph{E. Registered statistic, other samples, outcomes and fixed effects}}\\
+Window ends 30 June 2026 & $\auJun$ & $\auJunP$ & \\
+Window ends 31 July 2026 & $\auJul$ & $\auJulP$ & \\
+Share of members who push & $\auActive$ & $\auActiveP$ & \\
+At most 10 pushes per developer-hour & $\auCapTen$ & $\auCapTenP$ & \\
+Drop incidents longer than 6 hours & $\auShort$ & $\auShortP$ & \\
+Incidents capped at 3 hours & $\auCap$ & $\auCapP$ & \\
+Hour-of-week $\times$ month fixed effects & $\auHowMonth$ & $\auHowMonthP$ & \\
+October 2025 -- February 2026 & $\auPerA$ & $\auPerAP$ & \\
+March -- May 2026 & $\auPerB$ & $\auPerBP$ & \\
+June -- August 2026 & $\auPerC$ & $\auPerCP$ & \\
+All incidents moved by one common week shift & & $\auJointP$ & \\
+\multicolumn{4}{l}{\emph{F. Registered statistic, all incidents moved by 4 to 168 hours (\rtShiftN{} shifts)}}\\
+Outside the placebo range (nominal 5\%) & \multicolumn{3}{l}{\rtOutPlain\% (\rtOutCtrl\% controlling real exposure)}\\
+As large as registered & \multicolumn{3}{l}{\rtGePlain{} (rank $p=\rtRankPPlain$); \rtGeCtrl{} controlling real exposure}\\
+\multicolumn{4}{l}{\emph{G. Hours $-24$ to $+24$ in the model: incident hour and next}}\\
+Exposure & $\rtWideEx$ & $\rtWideExP$ & $[\rtWideExLo, \rtWideExHi]$ \\
+One marker at the posted hour & $\rtWideOn$ & $\rtWideOnP$ & $[\rtWideOnLo, \rtWideOnHi]$ \\
+\bottomrule\end{tabular}
+\begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
+Notes: Heavy users' gap in pushes, October 2025 to August 2026, log points $\times100$. None of these checks was in the plan; all were run after the registered result was known (\path{code/audit_checks.py}, \path{audit_onset.py}, \path{audit_capped.py} for the capped pushes, \path{audit_round3.py} for panels F and G). Permutation $p$-values use the registered re-dating scheme with 1{,}000 draws from a different seed than the registered test, so panel A's $p$ differs from Table~\ref{tab:confirm}'s by Monte Carlo error. Intervals in panels B--D and G are Newey--West (24 lags). The inverted interval assumes a constant additive effect in the incident hour. The common-shift test uses every week shift that keeps at least half of the incidents in the window.
+\end{minipage}\end{table}

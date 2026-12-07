@@ -1,0 +1,26 @@
+\begin{table}[t]\centering\small
+\caption{Claude-tagged commits: alternative specifications}\label{tab:robust}
+\begin{tabular}{lrcr}\toprule
+Specification & Effect & Placebo 95\% range & Perm.\ $p$\\\midrule
+\multicolumn{4}{l}{\emph{A. Timing}}\\
+\quad \textbf{Main estimate (incident hour and next)} & $-12.7$ & $[-9.5, +10.5]$ & 0.014 \\
+\quad Incident hour only & $-13.2$ & $[-7.7, +10.0]$ & 0.012 \\
+\quad Incident hour and next three & $-11.7$ & $[-13.7, +14.3]$ & 0.100 \\
+\quad Two hours before (should be zero) & $+3.2$ & $[-11.4, +11.0]$ & 0.550 \\
+\quad Main, with earlier and later hours in model & $-12.3$ & $[-10.0, +12.0]$ & 0.030 \\
+\multicolumn{4}{l}{\emph{B. Sample}}\\
+\quad Drop 25 July 2025 (4 incidents) & $-14.7$ & $[-10.9, +14.0]$ & 0.026 \\
+\quad Weekdays only & $-12.5$ & $[-9.4, +10.4]$ & 0.022 \\
+\quad US working hours & $-8.2$ & $[-17.0, +20.2]$ & 0.306 \\
+\quad Other hours & $-25.6$ & $[-13.3, +21.6]$ & 0.016 \\
+\quad Drop 31 hours with GitHub incidents & $-10.9$ & $[-9.5, +10.1]$ & 0.036 \\
+\multicolumn{4}{l}{\emph{C. Which incidents}}\\
+\quad Critical incidents & $-40.1$ & $[-81.8, +63.6]$ & 0.116 \\
+\quad Major incidents & $-10.5$ & $[-10.2, +11.4]$ & 0.054 \\
+\quad Minor incidents & $-2.2$ & $[-5.1, +5.3]$ & 0.458 \\
+\quad claude.ai-only incidents (placebo) & $+4.9$ & $[-26.4, +27.0]$ & 0.552 \\
+\quad GitHub Copilot incidents (placebo) & $+3.4$ & $[-24.3, +19.6]$ & 0.712 \\
+\bottomrule\end{tabular}
+\begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
+Notes: Outcome $\log(1+\text{Claude-tagged commits})$, hourly, June--September 2025. Unless stated, the treatment is major or critical incidents touching the API or Claude Code, and the effect is the sum of the incident-hour and next-hour coefficients $\times100$. Each row re-dates its own incidents 500 times; the range and $p$-value come from those re-datings, so the main row differs slightly from the text, which uses 1{,}000. US working hours are 13--23 UTC on weekdays.
+\end{minipage}\end{table}
