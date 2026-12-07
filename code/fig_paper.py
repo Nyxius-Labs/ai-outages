@@ -29,6 +29,23 @@ def event_plot(csv, ylab, out):
     fig.tight_layout(); fig.savefig(out, metadata={"CreationDate": None}); plt.close(fig)
 
 
+def wide_plot(csv, out):
+    """Registered model over hours -24..+24 (code/audit_review.py): coefficients with their placebo 2.5-97.5 range."""
+    d = pd.read_csv(csv)
+    k = d.rel_hour.values
+    fig, ax = plt.subplots(figsize=(6.5, 3.0))
+    ax.fill_between(k, d.placebo_lo_pct, d.placebo_hi_pct, color="0.85", lw=0, label="95% range, 1,000 re-dated incident sets")
+    ax.axhline(0, color="black", lw=0.7)
+    ax.axvspan(-0.5, 1.5, color="0.5", alpha=0.10)
+    ax.plot(k, d.effect_pct, "o-", color="black", lw=1.0, ms=2.8, label="Estimate")
+    ax.set_xticks(range(-24, 25, 6))
+    ax.set_xlim(-24.5, 24.5)
+    ax.set_xlabel("Hours relative to posted incident start (shaded: the registered hours 0 and +1)")
+    ax.set_ylabel("Heavy users vs. controls\n(log points)")
+    ax.legend(frameon=False, fontsize=7.5, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    fig.tight_layout(); fig.savefig(out, metadata={"CreationDate": None}); plt.close(fig)
+
+
 def perm_plot(csv, xlab, out):
     """Histogram of placebo estimates (re-dated incidents) with the actual estimate marked.
     The axis is cut at 2.5 times the actual estimate; the few placebo estimates beyond it are drawn in the end bins."""
@@ -60,6 +77,8 @@ if __name__ == "__main__":
     if (OUT / "confirm_event_study.csv").exists():
         event_plot(OUT / "confirm_event_study.csv", "Pushes per developer, heavy users\nvs. controls (log points)",
                    FIG / "fig_confirm_paper.pdf")
+    if (OUT / "review_event_wide.csv").exists():
+        wide_plot(OUT / "review_event_wide.csv", FIG / "fig_wide_paper.pdf")
     if (OUT / "perm_draws_main.csv").exists():
         perm_plot(OUT / "perm_draws_main.csv", "Placebo estimate, Claude-tagged commits (log points)",
                   FIG / "fig_perm_main_paper.pdf")

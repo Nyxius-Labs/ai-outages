@@ -1,0 +1,12 @@
+date,event,kind,source
+2025-10-15,Claude Haiku 4.5 launched,model_launch,"https://platform.claude.com/docs/en/release-notes/overview (entry ""October 15, 2025""); https://www.anthropic.com/news/claude-haiku-4-5"
+2025-11-24,Claude Opus 4.5 launched,model_launch,"https://platform.claude.com/docs/en/release-notes/overview (entry ""November 24, 2025""); https://www.anthropic.com/news/claude-opus-4-5"
+2026-02-05,Claude Opus 4.6 launched,model_launch,"https://platform.claude.com/docs/en/release-notes/overview (entry ""February 5, 2026""); https://www.anthropic.com/news/claude-opus-4-6"
+2026-02-17,Claude Sonnet 4.6 launched,model_launch,"https://platform.claude.com/docs/en/release-notes/overview (entry ""February 17, 2026""); https://www.anthropic.com/news/claude-sonnet-4-6"
+2026-04-16,Claude Opus 4.7 launched,model_launch,"https://platform.claude.com/docs/en/release-notes/overview (entry ""April 16, 2026""); https://www.anthropic.com/news/claude-opus-4-7"
+2026-05-28,Claude Opus 4.8 launched,model_launch,"https://platform.claude.com/docs/en/release-notes/overview (entry ""May 28, 2026"")"
+2026-06-09,Claude Fable 5 and Claude Mythos 5 launched,model_launch,"https://platform.claude.com/docs/en/release-notes/overview (entry ""June 9, 2026"")"
+2026-06-12,US directive suspends access to Claude Fable 5 (19 days),access_change,"arXiv:2611.23216 (Hua 2026) describes the 12 June 2026 directive and 19-day suspension"
+2026-06-30,Claude Sonnet 5 launched,model_launch,"https://platform.claude.com/docs/en/release-notes/overview (entry ""June 30, 2026"")"
+2026-07-01,Access to Claude Fable 5 and Mythos 5 restored,access_change,"https://platform.claude.com/docs/en/release-notes/overview (entry ""July 1, 2026"")"
+2026-07-24,Claude Opus 5 launched,model_launch,"https://platform.claude.com/docs/en/release-notes/overview (entry ""July 24, 2026"")"

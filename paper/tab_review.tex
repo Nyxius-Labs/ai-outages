@@ -1,0 +1,35 @@
+\begin{table}[t]\centering\small
+\caption{Checks of the registered result asked for by an outside review}\label{tab:review}
+\begin{tabular}{lrrrc}\toprule
+ & Incidents & Effect & Perm.\ $p$ & 95\% interval\\\midrule
+\multicolumn{5}{l}{\emph{A. Three hours before the posted start (exposure model, hours $-3$ to $+4$)}}\\
+Posted start, as registered & 88 & $\rvTBasePre$ & $\rvTBasePreP$ & $[\rvTBasePreLo, \rvTBasePreHi]$ \\
+Start moved to earliest linked incident or stated onset & 88 & $\rvTRtPre$ & $\rvTRtPreP$ & $[\rvTRtPreLo, \rvTRtPreHi]$ \\
+Drop incidents within 48 h of a model launch & \rvRelKeep & $\rvTRelPre$ & $\rvTRelPreP$ & $[\rvTRelPreLo, \rvTRelPreHi]$ \\
+Drop 20 October 2025 (AWS us-east-1 outage) & 88 & $\rvTAwsPre$ & $\rvTAwsPreP$ & $[\rvTAwsPreLo, \rvTAwsPreHi]$ \\
+claude.ai-only incidents (placebo) & \rvAppN & $\rvTAppPre$ & $\rvTAppPreP$ & $[\rvTAppPreLo, \rvTAppPreHi]$ \\
+GitHub Copilot incidents (placebo) & \rvCopN & $\rvTCopPre$ & $\rvTCopPreP$ & $[\rvTCopPreLo, \rvTCopPreHi]$ \\
+\multicolumn{5}{l}{\emph{B. Registered statistic (incident hour and next) with these incident sets}}\\
+Start moved to earliest linked incident or stated onset & 88 & $\rvTRtReg$ & $\rvTRtRegP$ & $[\rvTRtRegLo, \rvTRtRegHi]$ \\
+Drop incidents within 48 h of a model launch & \rvRelKeep & $\rvTRelReg$ & $\rvTRelRegP$ & $[\rvTRelRegLo, \rvTRelRegHi]$ \\
+Drop 20 October 2025 (AWS us-east-1 outage) & 88 & $\rvTAwsReg$ & $\rvTAwsRegP$ & $[\rvTAwsRegLo, \rvTAwsRegHi]$ \\
+claude.ai-only placebo without six model-wide incidents & \rvAppFiveN & $\rvTAppFiveReg$ & $\rvTAppFiveRegP$ & $[\rvTAppFiveRegLo, \rvTAppFiveRegHi]$ \\
+\multicolumn{5}{l}{\emph{C. Registered model with hours $-24$ to $+24$ (Figure~\ref{fig:wide})}}\\
+Hours $-3$ to $-1$ & 88 & $\rvWPreThree$ & $\rvWPreThreeP$ & $[\rvWPreThreeLo, \rvWPreThreeHi]$ \\
+Incident hour and next & 88 & $\rvWMain$ & $\rvWMainP$ & $[\rvWMainLo, \rvWMainHi]$ \\
+Hours $+2$ to $+24$ (catch-up) & 88 & $\rvWPost$ & $\rvWPostP$ & $[\rvWPostLo, \rvWPostHi]$ \\
+\multicolumn{5}{l}{\emph{D. Who drops (registered statistic)}}\\
+Heavy minus light users, tested directly & 88 & $\rvHHL$ & $\rvHHLP$ & $[\rvHHLLo, \rvHHLHi]$ \\
+Heavy, lowest third by tagged commits (40--\rvTierCutA) & 88 & $\rvHTierA$ & $\rvHTierAP$ & $[\rvHTierALo, \rvHTierAHi]$ \\
+Heavy, middle third & 88 & $\rvHTierB$ & $\rvHTierBP$ & $[\rvHTierBLo, \rvHTierBHi]$ \\
+Heavy, top third (more than \rvTierCutB) & 88 & $\rvHTierC$ & $\rvHTierCP$ & $[\rvHTierCLo, \rvHTierCHi]$ \\
+Top third minus lowest third & 88 & $\rvHTierDiff$ & $\rvHTierDiffP$ & $[\rvHTierDiffLo, \rvHTierDiffHi]$ \\
+Pushes in the developer's own working hours & 88 & $\rvHOwnIn$ & $\rvHOwnInP$ & $[\rvHOwnInLo, \rvHOwnInHi]$ \\
+Pushes in other hours & 88 & $\rvHOwnOut$ & $\rvHOwnOutP$ & $[\rvHOwnOutLo, \rvHOwnOutHi]$ \\
+Own hours minus other hours & 88 & $\rvHOwnDiff$ & $\rvHOwnDiffP$ & $[\rvHOwnDiffLo, \rvHOwnDiffHi]$ \\
+Without \rvAutoN{} accounts flagged as possibly automated & 88 & $\rvHNoAuto$ & $\rvHNoAutoP$ & $[\rvHNoAutoLo, \rvHNoAutoHi]$ \\
+The \rvAutoN{} flagged accounts only & 88 & $\rvHAuto$ & $\rvHAutoP$ & $[\rvHAutoLo, \rvHAutoHi]$ \\
+\bottomrule\end{tabular}
+\begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
+Notes: Heavy users' gap in pushes relative to developers with no AI marker in their commits, October 2025 to August 2026, log points $\times100$, unless stated. All rows were run after the registered result was known (\path{code/audit_review.py}). $p$-values: registered re-dating scheme, 1{,}000 draws, own seeds. Intervals: inverted permutation test, assuming a constant additive effect placed in the first summed hour. Panel A sums the three hours before the posted start in a model with hours $-3$ to $+4$; panel B uses the registered model. A linked incident is any Claude incident, of any severity or component, that is open at the start or ended at most an hour before it and began at most six hours before the posted start. Model launch dates are from Anthropic's release notes (\path{data/releases/anthropic_releases.csv}). Own working hours are the UTC hours of the day that held at least 1/24 of the developer's pushes in the classification window. Flagged accounts pushed in at least 30\% of the 672 classification hours, or made at least 10\% of their pushes in their quietest six consecutive hours of the day, or pushed at least 50 times in one hour.
+\end{minipage}\end{table}
