@@ -4,10 +4,10 @@
 #   make data-ext  : also download Feb 17 - May 31 2025 (extended sample)
 #   make results-ext: permutation + robustness on 24 Feb - 30 Sep 2025
 #   make results   : all estimates and figures (uses committed derived panels; no download needed)
-#   Paper numbers (output/tex) need results, results-ext and confirm; export_numbers.py runs at the end of results and confirm.
+#   Paper numbers (output/tex) need results-ext, confirm, results (in that order) and audit; export_numbers.py runs at the end of results and confirm.
 PY ?= python3
 
-.PHONY: data data-ext data-conf panels panels-conf results results-ext confirm all
+.PHONY: data data-ext data-conf panels panels-conf results results-ext confirm audit all
 all: results
 
 data:
@@ -49,3 +49,9 @@ confirm:
 	$(PY) code/confirm.py
 	$(PY) code/fig_paper.py
 	$(PY) code/export_numbers.py
+
+# Rigor-audit checks of the confirmation result (2026-12-07; not part of the plan): intervals, pre-start hours,
+# catch-up, window and fixed-effect sensitivity, posting delays, end-of-window coverage
+audit:
+	$(PY) code/audit_checks.py
+	$(PY) code/audit_onset.py

@@ -48,7 +48,7 @@ def tshift(df, col, k):
 
 
 def drop_bad_hours(s):
-    """Drop hours GH Archive under-recorded: pushes < 50% of the trailing-week median
+    """Drop hours GH Archive under-recorded: pushes < 50% of the centred one-week (168-hour) median
     (e.g. 8 Sep 2025 18-23 UTC, GitHub's Events API payload brownout, with ~1% of normal pushes)."""
     med = s.pushes.rolling(168, min_periods=24, center=True).median()
     bad = s.pushes < 0.5 * med
@@ -61,7 +61,7 @@ def hourly_series(keep_bad=False):
     files = sorted(glob.glob(str(ROOT / "data/hourly_full/*.csv.gz")))
     if cache.exists():
         s = pd.read_csv(cache, parse_dates=["ts"])
-        if not files or len(s) == len(files) or not os.environ.get("AO_REBUILD"):
+        if not files or not os.environ.get("AO_REBUILD"):   # rigor audit: AO_REBUILD=1 now always rebuilds
             return in_window(s) if keep_bad else drop_bad_hours(in_window(s))[0]
     rows = []
     for f in files:

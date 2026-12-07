@@ -1,13 +1,14 @@
 # When the Model Goes Down: AI outages and software output
 
-Research repo (Nyx(ius) Labs). It asks how much public software output depends on AI coding agents being available, using Claude service incidents as short, exogenous removals of the tool, measured on GitHub.
+Research repo (Nyx(ius) Labs). It asks how much public software output depends on AI coding agents being available, using Claude service incidents as short, unannounced removals of the tool, measured on GitHub.
 
-**Status (2026-12-03):** analysis complete for a conference submission. The working paper is on the `paper-draft` branch.
-- **Tagged commits:** major/critical incidents cut Claude-tagged commits by about 13% (p = 0.02 main sample; p = 0.005 weighted, Feb–Sep 2025), with no catch-up. Placebos are null and the result is robust to dropping GitHub-incident hours.
-- **Total output, confirmed:** in a pre-registered test on new data (`docs/confirmation_plan.md`, committed before the data were analyzed; 88 incidents, Oct 2025 – Aug 2026), heavy Claude users' pushes fall 11.3 log points relative to non-AI developers (permutation p = 0.009), with no catch-up. Other-AI users and claude.ai-only incidents show no effect. Results: `output/results_confirmation.md`.
+**Status (2026-12-07, after a rigor audit; see `rigor_report.md`):** the working paper is in `paper/` on branch `rigor-audit` (and on `paper-draft`).
+- **Tagged commits (2025):** major/critical incidents touching the API or Claude Code cut Claude-tagged commits by 12.5% in the incident hour (lags 0+1: −12.7 log points, p = 0.020). Hours +2..+4 show no rebound (+2.4, 95% CI [−4.0, +8.9]), which cannot rule out substantial catch-up. Placebos (claude.ai-only, Copilot) are imprecise. Robust to dropping GitHub-incident hours.
+- **Total output, registered test (Oct 2025 – Aug 2026):** under the plan in `docs/confirmation_plan.md` (pushed 02:41 UTC 3 Dec 2026, before any outcome was computed), heavy Claude users' pushes fall 11.3 log points (≈10.7%) relative to non-AI developers in the incident hour and the next (permutation p = 0.009; 95% CI about [−18.5, −4.0]). The test passed.
+- **Checks made after the test (`output/results_audit.md`):** the drop survives joint re-dating, the window ending 31 Jul 2026, and dropping or capping long incidents. An event study at the posted start shows no sign of an earlier drop (wide interval). But the effect is absent in Jun–Aug 2026 (+1.1). Counting each developer once (share who push) it is −3.9 (p = 0.055). Catch-up within a day cannot be ruled out. The plan's statement that the data-quality rule handles the 2026 coverage collapse was wrong: see `docs/confirmation_plan_amendment_2026-12-07.md`.
 
 ## Design in one paragraph
-Claude Code appends a `Co-Authored-By: Claude` trailer to commits by default. Using GH Archive's complete hourly GitHub event stream (main sample Jun–Sep 2025; extended sample from Claude Code's launch, 24 Feb 2025), we count Claude-tagged commits and classify developers as Claude users from the *previous* 7 days only. We relate both to every incident on status.claude.com (start/end time, severity, affected components) with date and hour-of-week fixed effects. Inference uses permutation: each incident is re-dated to the same weekday and hour in a random other week. Placebos: incidents that touch only claude.ai, GitHub Copilot incidents, other-AI commits, and other-AI users.
+In 2025, Claude Code appended a `Co-Authored-By: Claude` trailer to commits by default. Using GH Archive's complete hourly GitHub event stream (main sample Jun–Sep 2025; extended sample from Claude Code's launch, 24 Feb 2025), we count Claude-tagged commits and classify developers as Claude users from the *previous* 7 days only. We relate both to every incident on status.claude.com (start/end time, severity, affected components) with date and hour-of-week fixed effects. Inference uses permutation: each incident is re-dated to the same weekday and hour in a random other week. Placebos: incidents that touch only claude.ai, GitHub Copilot incidents, other-AI commits, and other-AI users.
 
 ## Layout
 ```
@@ -43,15 +44,17 @@ pip install -r requirements.txt
 make results     # main sample: estimates and figures from the committed derived panels
 make results-ext # extended sample (outputs *_ext.md)
 make confirm     # pre-registered confirmation test (needs the Oct 2025 - Aug 2026 panels: make data-conf panels-conf)
+make audit       # rigor-audit checks of the confirmation result (not in the plan; ~40 min)
 # run times on 12 cores (2026-12-03): results ~19 min (permutation 9, robustness 4, checks 5),
 # results-ext ~23 min, confirm ~12 min. All random draws use fixed seeds; outputs reproduce exactly.
-# The paper's numbers need all three: copy output/tex/* and figures/*_paper.pdf to paper-draft.
+# The paper's numbers need all four, in the order results-ext, confirm, results, audit (export_numbers.py,
+# the last step of results, reads the other outputs); then copy output/tex/* and figures/*_paper.pdf to paper/.
 # full rebuild from raw GH Archive (about 3 hours, about 270 GB streamed):
 make data data-ext panels results results-ext
 ```
 
 ## Data notes
-- GitHub removed commit messages from public PushEvents at 2025-10-08 17:00 UTC, so trailer-based measurement ends then. GH Archive recorded almost nothing from then to 2025-10-14 20:00 UTC, and its coverage collapses after mid-August 2026.
+- GitHub removed commit messages from public PushEvents at 2025-10-08 17:00 UTC, so trailer-based measurement ends then. GH Archive recorded almost nothing from then to 2025-10-14 20:00 UTC. From mid-July 2026 its coverage of the cohorts falls sharply (pushes per member −53% heavy, −70% controls, June vs 1–15 Aug 2026) while total pushes rise, so the data-quality rule does not catch it.
 - Hours with under half the trailing-week median pushes are dropped (e.g. 8 Sep 2025 18–23 UTC, GitHub's Events API brownout). Leads and lags are matched on clock time.
 - GH Archive is missing 3 hours in the window, including 17–18 UTC on 12 Jun 2025 (the Google Cloud outage). That date is excluded from the main specification as a common shock.
 - Status-page incident data © the respective providers; GH Archive data is public GitHub event data.

@@ -1,0 +1,25 @@
+\begin{table}[t]\centering\small
+\caption{Checks of the registered result made after it was known}\label{tab:audit}
+\begin{tabular}{lrrc}\toprule
+ & Effect & Perm.\ $p$ & 95\% interval\\\midrule
+\multicolumn{4}{l}{\emph{A. Registered effect (incident hour and next), other intervals}}\\
+Inverted permutation test (constant effect) & $\auEff$ & $\auP$ & $[\auInvlo, \auInvhi]$ \\
+Newey--West, 24 lags & & & $[\auNWlo, \auNWhi]$ \\
+Newey--West, 168 lags & & & $[\auNWWlo, \auNWWhi]$ \\
+\multicolumn{4}{l}{\emph{B. Hours $-3$ to $+4$ in the model}}\\
+Three hours before the posted start & $\auEvPre$ & $\auEvPreP$ & $[\auEvPreLo, \auEvPreHi]$ \\
+Incident hour and next & $\auEvMain$ & $\auEvMainP$ & $[\auEvMainLo, \auEvMainHi]$ \\
+Hours $+2$ to $+4$ (catch-up) & $\auEvPost$ & $\auEvPostP$ & $[\auEvPostLo, \auEvPostHi]$ \\
+\multicolumn{4}{l}{\emph{C. Hours $-3$ to $+24$ in the model}}\\
+Hours $+2$ to $+24$ (catch-up) & $\auLongPost$ & $\auLongPostP$ & $[\auLongPostLo, \auLongPostHi]$ \\
+\multicolumn{4}{l}{\emph{D. Registered statistic, other samples and fixed effects}}\\
+Window ends 31 July 2026 & $\auJul$ & $\auJulP$ & \\
+Hour-of-week $\times$ month fixed effects & $\auHowMonth$ & $\auHowMonthP$ & \\
+October 2025 -- February 2026 & $\auPerA$ & $\auPerAP$ & \\
+March -- May 2026 & $\auPerB$ & $\auPerBP$ & \\
+June -- August 2026 & $\auPerC$ & $\auPerCP$ & \\
+All incidents moved by one common week shift & & $\auJointP$ & \\
+\bottomrule\end{tabular}
+\begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
+Notes: Heavy users' gap in pushes, October 2025 to August 2026, log points $\times100$. None of these checks was in the plan; all were run after the registered result was known (\path{code/audit_checks.py}). Permutation $p$-values use the registered re-dating scheme with 1{,}000 draws (own seed). Intervals in panels B and C are Newey--West (24 lags). The inverted interval assumes a constant additive effect in the incident hour. The common-shift test uses every week shift that keeps at least half of the incidents in the window.
+\end{minipage}\end{table}
