@@ -55,3 +55,6 @@ confirm:
 audit:
 	$(PY) code/audit_checks.py
 	$(PY) code/audit_onset.py
+	$(PY) code/audit_shifts.py
+	$(PY) code/audit_capped.py
+	$(PY) code/audit_round3.py

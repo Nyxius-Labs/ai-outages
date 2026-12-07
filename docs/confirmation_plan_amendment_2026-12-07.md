@@ -31,6 +31,7 @@ The plan says it was written "before any outcome data from the confirmation wind
 ## 6. Robustness reported after the result (summary, not part of the plan)
 The paper reports the registered result with checks made afterwards (`output/results_audit.md`, `output/results_shifts.md`, `output/results_capped.md`). In brief:
 - the drop holds for the window ending 30 June 2026;
-- moving incidents by hours instead of weeks gives too many significant estimates, so the registered p-value overstates the evidence;
+- moving incidents by hours instead of weeks: 4 of 330 shifts (4 to 168 hours) give an estimate as large as the registered one, but 9.7% fall outside the registered placebo range, so the registered p-value is somewhat too small (`code/audit_round3.py`);
+- with hours from 24 before to 24 after the start in the model, the incident-hour estimate is -7.0 (p 0.106) or -7.9 (p 0.274), not significant;
 - the hours before the posted start show a dip in some models;
 - about half of the drop comes from hours with many pushes per developer.
