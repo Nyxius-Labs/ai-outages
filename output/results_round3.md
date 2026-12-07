@@ -2,14 +2,14 @@
 
 ## 1. Registered statistic with all treated incidents moved by k hours, |k| = 4..168
 
-Registered estimate -11.29 (exact FE projection here: -11.20); registered placebo band [-6.9, 8.3]. 330 shifts.
+Registered estimate -11.29 (exact FE projection here, by SVD: -11.29); registered placebo band [-6.9, 8.3]. 330 shifts.
 
 | Version | SD | Share outside band | Share with abs. >= registered | Rank p | Largest abs. |
 |---|---|---|---|---|---|
 | Plain | 4.4 | 9.7% | 4/330 | 0.015 | 12.9 |
 | Real incidents' exposure -3..+4 controlled | 4.2 | 6.7% | 0/330 | 0.003 | 11.2 |
 
-Shifts with |plain| >= registered: -23 h: 12.1 (controlled 10.6), -22 h: 12.9 (controlled 11.2), -21 h: 11.8 (controlled 9.9), -5 h: -11.7 (controlled -9.4)
+Shifts with |plain| >= registered: -23 h: 12.1 (controlled 10.6), -22 h: 12.9 (controlled 11.2), -21 h: 11.8 (controlled 9.9), -5 h: -11.8 (controlled -9.3)
 
 ## 2. Wide event windows (hours -24..+24 in the model), registered re-dating
 
@@ -17,8 +17,8 @@ Shifts with |plain| >= registered: -23 h: 12.1 (controlled 10.6), -22 h: 12.9 (c
 
 | Model | Effect | Perm. p | Placebo 95% range | 95% CI (NW 24) |
 |---|---|---|---|---|
-| Exposure, hours -24..+24 | -7.0 | 0.106 | [-8.3, 8.9] | [-13.1, -1.0] |
-| Onset dummies, hours -24..+24 | -7.9 | 0.274 | [-13.5, 15.7] | [-18.1, 2.2] |
+| Exposure, hours -24..+24 | -7.3 | 0.089 | [-8.3, 8.9] | [-13.3, -1.2] |
+| Onset dummies, hours -24..+24 | -8.1 | 0.266 | [-13.6, 15.7] | [-18.2, 2.1] |
 
 ## 3. Tagged share of heavy users' commits, Jun-Sep 2025
 
@@ -32,6 +32,6 @@ Test of the 2026 estimate (-11.3) against minus the benchmark, registered draws:
 
 | Outcome | Effect | Perm. p | Placebo 95% range | 95% CI (NW 24) |
 |---|---|---|---|---|
-| Tagged commits (log, +1/members) | -10.0 | 0.464 | [-30.8, 26.2] | [-32.6, 12.7] |
-| Untagged commits | -13.8 | 0.648 | [-59.9, 65.1] | [-51.6, 24.0] |
-| All commits | -14.4 | 0.567 | [-52.3, 51.1] | [-47.7, 18.8] |
+| Tagged commits (log, +1/members) | -10.0 | 0.460 | [-30.7, 26.0] | [-32.7, 12.6] |
+| Untagged commits | -13.7 | 0.649 | [-60.1, 64.7] | [-51.6, 24.2] |
+| All commits | -14.5 | 0.568 | [-52.0, 50.6] | [-47.8, 18.8] |

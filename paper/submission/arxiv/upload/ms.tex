@@ -465,30 +465,30 @@
 \newcommand{\rtShMTwTwoC}{11.2}
 \newcommand{\rtShMTwThree}{12.1}
 \newcommand{\rtShMTwThreeC}{10.6}
-\newcommand{\rtWideEx}{-7.0}
-\newcommand{\rtWideExP}{0.106}
-\newcommand{\rtWideExLo}{-13.1}
-\newcommand{\rtWideExHi}{-1.0}
-\newcommand{\rtWideOn}{-7.9}
-\newcommand{\rtWideOnP}{0.274}
-\newcommand{\rtWideOnLo}{-18.1}
-\newcommand{\rtWideOnHi}{2.2}
+\newcommand{\rtWideEx}{-7.3}
+\newcommand{\rtWideExP}{0.089}
+\newcommand{\rtWideExLo}{-13.3}
+\newcommand{\rtWideExHi}{-1.2}
+\newcommand{\rtWideOn}{-8.1}
+\newcommand{\rtWideOnP}{0.266}
+\newcommand{\rtWideOnLo}{-18.2}
+\newcommand{\rtWideOnHi}{2.1}
 \newcommand{\rtTauMean}{0.34}
 \newcommand{\rtTauW}{0.24}
 \newcommand{\rtTauWPct}{24}
 \newcommand{\rtBenchW}{2.9}
 \newcommand{\rtBenchWP}{0.036}
 \newcommand{\rtCTag}{-10.0}
-\newcommand{\rtCTagP}{0.464}
-\newcommand{\rtCTagLo}{-32.6}
-\newcommand{\rtCTagHi}{12.7}
-\newcommand{\rtCUntag}{-13.8}
-\newcommand{\rtCUntagP}{0.648}
+\newcommand{\rtCTagP}{0.460}
+\newcommand{\rtCTagLo}{-32.7}
+\newcommand{\rtCTagHi}{12.6}
+\newcommand{\rtCUntag}{-13.7}
+\newcommand{\rtCUntagP}{0.649}
 \newcommand{\rtCUntagLo}{-51.6}
-\newcommand{\rtCUntagHi}{24.0}
-\newcommand{\rtCAll}{-14.4}
-\newcommand{\rtCAllP}{0.567}
-\newcommand{\rtCAllLo}{-47.7}
+\newcommand{\rtCUntagHi}{24.2}
+\newcommand{\rtCAll}{-14.5}
+\newcommand{\rtCAllP}{0.568}
+\newcommand{\rtCAllLo}{-47.8}
 \newcommand{\rtCAllHi}{18.8}
 %%% end numbers_round3.tex
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
@@ -516,7 +516,7 @@ The argument proceeds in five steps.
 
 \emph{First}, Claude-tagged commits fall by \evZeroAbs\% in the hour of an incident and return to normal the next hour (Figure~\ref{fig:headline}); placebo dates rarely produce a drop this large (Figure~\ref{fig:perm}). We see no rise in the hours after that would offset the loss (hours two to four after the start sum to \auTPost{} log points), but the interval, $[\auTPostLo, \auTPostHi]$, is too wide to rule out that much of it is made up.
 
-\emph{Second}, several checks point to the tool failing rather than something else happening at the same time. In the 2025 point estimates the drop grows with the severity of the incident, although the critical estimate rests on five hours; in the new data the ordering reverses (critical \effCCrit{}, major \effCMajor{}), so severity is weak evidence either way. It does not appear when an incident affects only Claude's chat app, which has the same provider and many of the same users but is not used to write commits, or when GitHub Copilot goes down; these placebo tests are imprecise. The drop remains when we drop the hours in which GitHub itself had problems (Tables~\ref{tab:severity} and~\ref{tab:robust}).
+\emph{Second}, several checks of the 2025 tagged commits point to the tool failing rather than something else happening at the same time, although for heavy users' total pushes in the new data a general dip in activity at incident times cannot be ruled out (Section~\ref{sec:meaning}). In the 2025 point estimates the drop grows with the severity of the incident, although the critical estimate rests on five hours; in the new data the ordering reverses (critical \effCCrit{}, major \effCMajor{}), so severity is weak evidence either way. It does not appear when an incident affects only Claude's chat app, which has the same provider and many of the same users but is not used to write commits, or when GitHub Copilot goes down; these placebo tests are imprecise. The drop remains when we drop the hours in which GitHub itself had problems (Tables~\ref{tab:severity} and~\ref{tab:robust}).
 
 \emph{Third}, fewer Claude-tagged commits need not mean less work. Developers could write the code by hand or with another tool. To find out whether they do, we compare total pushes by Claude users with pushes by developers who use no AI tools, in the same hour. Anything that affects all developers in that hour cancels out of this comparison. In the 2025 data, the pushes of developers who use Claude Code heavily change by \effGapHeavy{} log points relative to non-AI developers during incidents, but the estimate is imprecise ($p=\pGapHeavy$), and heavy users were one of three groups we examined (Table~\ref{tab:groups}).
 
@@ -753,7 +753,7 @@ Exposure & $\rtWideEx$ & $\rtWideExP$ & $[\rtWideExLo, \rtWideExHi]$ \\
 One marker at the posted hour & $\rtWideOn$ & $\rtWideOnP$ & $[\rtWideOnLo, \rtWideOnHi]$ \\
 \bottomrule\end{tabular}
 \begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
-Notes: Heavy users' gap in pushes, October 2025 to August 2026, log points $\times100$. None of these checks was in the plan; all were run after the registered result was known (\path{code/audit_checks.py}, \path{audit_capped.py} for the capped pushes, \path{audit_round3.py} for panels F and G). Permutation $p$-values use the registered re-dating scheme with 1{,}000 draws from a different seed than the registered test, so panel A's $p$ differs from Table~\ref{tab:confirm}'s by Monte Carlo error. Intervals in panels B--D and G are Newey--West (24 lags). The inverted interval assumes a constant additive effect in the incident hour. The common-shift test uses every week shift that keeps at least half of the incidents in the window.
+Notes: Heavy users' gap in pushes, October 2025 to August 2026, log points $\times100$. None of these checks was in the plan; all were run after the registered result was known (\path{code/audit_checks.py}, \path{audit_onset.py}, \path{audit_capped.py} for the capped pushes, \path{audit_round3.py} for panels F and G). Permutation $p$-values use the registered re-dating scheme with 1{,}000 draws from a different seed than the registered test, so panel A's $p$ differs from Table~\ref{tab:confirm}'s by Monte Carlo error. Intervals in panels B--D and G are Newey--West (24 lags). The inverted interval assumes a constant additive effect in the incident hour. The common-shift test uses every week shift that keeps at least half of the incidents in the window.
 \end{minipage}\end{table}
 %%% end tab_audit.tex
 
@@ -791,7 +791,7 @@ Other limits concern who and what we observe. We see only public repositories, a
 
 \section{Conclusion}
 
-When Claude Code had an incident in 2025, commits written with it fell sharply in that hour. A test fixed in advance then found, on ten months of new data, that the developers who use Claude Code most push less in the incident hour, relative to developers who use no AI tools: \auEffAbs{} log points (about \auPctAbs\%, $p=\pCHeavy$), or \auCapTenAbs{} log points when at most ten pushes per developer and hour are counted. Checks made after the test qualify this: the registered $p$-value is somewhat too small, the estimate shrinks to $\rtWideEx$ to $\rtWideOn$ log points and is not significant when a day on either side of each incident is modelled, pushes may already be lower before some incidents are posted, a general dip in heavy users' activity at incident times cannot be told apart from loss of the tool, and we cannot rule out that the lost work is made up later in the day. For heavy users, an outage costs public pushes in the hour it happens; whether it costs output over a day or a week is still open. Measured on public repositories, the total cost of outages is small.
+When Claude Code had an incident in 2025, commits written with it fell sharply in that hour. A test fixed in advance then found, on ten months of new data, that the developers who use Claude Code most push less in the incident hour, relative to developers who use no AI tools: \auEffAbs{} log points (about \auPctAbs\%, $p=\pCHeavy$), or \auCapTenAbs{} log points when at most ten pushes per developer and hour are counted. Checks made after the test qualify this: the registered $p$-value is somewhat too small, the estimate shrinks to $\rtWideEx$ to $\rtWideOn$ log points and is not significant when a day on either side of each incident is modelled, pushes may already be lower before some incidents are posted, a general dip in heavy users' activity at incident times cannot be told apart from loss of the tool, and we cannot rule out that the lost work is made up later in the day. Heavy users' public pushes are lower in incident hours, whether because the tool fails or because their activity dips at those times; whether it costs output over a day or a week is still open. Measured on public repositories, the total cost of outages is small.
 
 \bibliographystyle{plainnat}
 \bibliography{refs_checked}

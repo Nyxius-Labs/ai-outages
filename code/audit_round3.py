@@ -30,12 +30,13 @@ M = {}
 
 
 class QRModel:
-    """y and regressors residualized on date and hour-of-week dummies by an exact QR projection."""
+    """y and regressors residualized on date and hour-of-week dummies by an exact projection (SVD basis of the dummies)."""
 
     def __init__(self, df, ycol):
         self.df = df.reset_index(drop=True)
         D = np.column_stack([pd.get_dummies(self.df.date).values, pd.get_dummies(self.df.how).values[:, 1:]]).astype(float)
-        self.Q, _ = np.linalg.qr(D)
+        U, sv, _ = np.linalg.svd(D, full_matrices=False)   # D is rank deficient: keep only its column space
+        self.Q = U[:, sv > sv[0] * 1e-10]
         self.y = self.R(self.df[ycol].values.astype(float))
 
     def R(self, X):
@@ -89,7 +90,7 @@ def main():
     d.to_csv(OUT / "hour_shifts_all.csv", index=False)
     band = (-0.069, 0.083)   # registered placebo 95% range (results_confirmation.md)
     L += ["## 1. Registered statistic with all treated incidents moved by k hours, |k| = 4..168", "",
-          f"Registered estimate {100*reg:.2f} (exact FE projection here: {100*reg_qr:.2f}); registered placebo band [{fmt(band[0])}, {fmt(band[1])}]. {len(d)} shifts.", "",
+          f"Registered estimate {100*reg:.2f} (exact FE projection here, by SVD: {100*reg_qr:.2f}); registered placebo band [{fmt(band[0])}, {fmt(band[1])}]. {len(d)} shifts.", "",
           "| Version | SD | Share outside band | Share with abs. >= registered | Rank p | Largest abs. |",
           "|---|---|---|---|---|---|"]
     for c, lab, key in [("plain", "Plain", "Plain"), ("ctrl", "Real incidents' exposure -3..+4 controlled", "Ctrl")]:
