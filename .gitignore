@@ -16,3 +16,5 @@ output/run_all.log
 
 # Generated LaTeX numbers/tables for the paper (make results); copied into the paper-draft branch
 output/tex/
+# Claude Code worktrees
+.claude/

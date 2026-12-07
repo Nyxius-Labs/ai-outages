@@ -48,7 +48,7 @@ def tshift(df, col, k):
 
 
 def drop_bad_hours(s):
-    """Drop hours GH Archive under-recorded: pushes < 50% of the trailing-week median
+    """Drop hours GH Archive under-recorded: pushes < 50% of the centred one-week (168-hour) median
     (e.g. 8 Sep 2025 18-23 UTC, GitHub's Events API payload brownout, with ~1% of normal pushes)."""
     med = s.pushes.rolling(168, min_periods=24, center=True).median()
     bad = s.pushes < 0.5 * med
@@ -61,7 +61,7 @@ def hourly_series(keep_bad=False):
     files = sorted(glob.glob(str(ROOT / "data/hourly_full/*.csv.gz")))
     if cache.exists():
         s = pd.read_csv(cache, parse_dates=["ts"])
-        if not files or len(s) == len(files) or not os.environ.get("AO_REBUILD"):
+        if not files or not os.environ.get("AO_REBUILD"):   # rigor audit: AO_REBUILD=1 now always rebuilds
             return in_window(s) if keep_bad else drop_bad_hours(in_window(s))[0]
     rows = []
     for f in files:
@@ -152,8 +152,13 @@ def main():
              "L0 = same hour; L1..L3 = 1-3 hours after; Lm1, Lm2 = 1-2 hours before (leads; should be ~0).", ""]
     res = {}
     for yv, lab in [("y", "Claude-trailer commits"), ("y_other", "Other-AI commits (placebo outcome)")]:
-        f = f"{yv} ~ " + " + ".join(terms) + " + l_listed + C(date) + C(how)"
-        m = smf.ols(f, data=s).fit(cov_type="HAC", cov_kwds={"maxlags": 24})
+        # Frisch-Waugh: partial out date and hour-of-week FE first, then OLS with Newey-West SEs on the
+        # residualized regressors (HAC with ~320 FE dummies in the model is numerically degenerate).
+        from permutation import residualize
+        cols = [yv, "l_listed"] + terms
+        R = residualize(s[cols + ["date", "how"]].reset_index(drop=True), cols)
+        f = f"{yv} ~ 0 + " + " + ".join(terms) + " + l_listed"
+        m = smf.ols(f, data=R).fit(cov_type="HAC", cov_kwds={"maxlags": 24})
         res[yv] = m
         lines += [f"## {lab}", "", "| Treatment | " + " | ".join(["Lead 2", "Lead 1", "Same hour", "Lag 1", "Lag 2", "Lag 3"]) + " |",
                   "|---|" + "---|" * 6]

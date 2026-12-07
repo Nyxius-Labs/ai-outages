@@ -56,6 +56,9 @@ for suffix, fname in [("", "results_permutation.md"), ("Ext", "results_permutati
         if m_:
             g_ = {"Claude users": "", "Heavy Claude users": "Heavy", "Light Claude users": "Light"}[m_.group(1)]
             macros[f"elas{g_}{suffix}"], macros[f"tagShare{g_}{suffix}"], macros[f"unrep{g_}{suffix}"] = m_.group(2), m_.group(3), m_.group(4)
+    # Drop in total pushes if only the tagged work were lost (no replacement, nothing else stalls): tau * |pi|
+    if f"tagShareHeavy{suffix}" in macros and f"effFSHeavy{suffix}" in macros:
+        macros[f"onlyTaggedHeavy{suffix}"] = f"{float(macros[f'tagShareHeavy{suffix}']) * abs(float(macros[f'effFSHeavy{suffix}'])):.1f}"
 
 # ---- Table: developer groups, both samples ----
 def cellp(lab, fname):
@@ -71,18 +74,18 @@ G = [("All Claude users", "Claude users: tagged commits per member", "Claude use
      ("Light users (1--9 tagged/week)", "Light Claude users: tagged commits per member", "Light Claude users' pushes vs non-AI devs", None, None)]
 body = []
 for name, fs_, rf_, wfs, wrf in G:
-    for kind, l1, lw in [("Tagged commits per member ($\\pi$)", fs_, wfs), ("Pushes vs.\\ controls ($\\rho$)", rf_, wrf)]:
+    for kind, l1, lw in [("Tagged commits per member ($\\pi$)", fs_, wfs), ("Pushes, relative to non-AI ($\\rho$)", rf_, wrf)]:
         body.append(f"{name if kind.startswith('Tagged') else ''} & {kind} & {cellp(l1, 'results_permutation.md')} & "
                     f"{cellp(l1, 'results_permutation_ext.md')} & {cellp(lw, 'results_permutation_ext.md') if lw else '& '} \\\\")
-body.append(f"Other-AI users (placebo) & Pushes vs.\\ controls & {cellp('Other-AI users', 'results_permutation.md')} & "
+body.append(f"Other-AI users (placebo) & Pushes, relative to non-AI & {cellp('Other-AI users', 'results_permutation.md')} & "
             f"{cellp('Other-AI users', 'results_permutation_ext.md')} & & \\\\")
 tab_g = r"""\begin{table}[t]\centering\small
-\caption{Incidents and developer output: within-hour comparison with non-AI developers}\label{tab:groups}
-\begin{tabular}{llrrrrrr}\toprule
+\caption{Developer output during incidents}\label{tab:groups}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrrrr}\toprule
  & & \multicolumn{2}{c}{Jun--Sep, OLS} & \multicolumn{2}{c}{Feb--Sep, OLS} & \multicolumn{2}{c}{Feb--Sep, WLS}\\
 Group & Outcome & effect & $p$ & effect & $p$ & effect & $p$\\\midrule
 """ + "\n".join(body) + r"""
-\bottomrule\end{tabular}
+\bottomrule\end{tabular}}
 \begin{minipage}{.97\linewidth}\footnotesize\vspace{3pt}
 Notes: Effects are the sum of coefficients at lags 0 and 1 on pooled exposure to major/critical incidents touching the API or Claude Code, in log points; permutation $p$-values from 1{,}000 re-datings. Groups are formed from each developer's previous 168 hours. $\pi$: $\log$ of (Claude-tagged commits $+1$) per group member. $\rho$: $\log$ pushes per member of the group minus the same for developers with no AI markers, same hour. Date and hour-of-week fixed effects. WLS weights hours by lagged group size. The extended sample starts at Claude Code's research preview (24 February 2025), when groups were small.
 \end{minipage}\end{table}
@@ -153,15 +156,18 @@ body = []
 for r in md_section(OUT / "results_full.md", "## Claude-trailer commits"):
     name, hrs = re.match(r"(\w+) \((\d+) h exposed\)", r[0]).groups()
     body.append(f"{LAB.get(name, name)} & {hrs} & {cell(r[2])} & {cell(r[3])} & {cell(r[4])} \\\\")
+    m_ = re.match(r"([-+]?\d+\.\d+)", r[3].replace("**", ""))
+    if name in ("critical_code", "major_code", "minor_code") and m_:     # incident-hour coefficient, for the text
+        macros[{"critical_code": "sevCrit", "major_code": "sevMajor", "minor_code": "sevMinor"}[name]] = m_.group(1)
 tab = r"""\begin{table}[t]\centering\small
-\caption{Claude-trailer commits by incident severity and scope}\label{tab:severity}
+\caption{Claude-tagged commits by type of incident}\label{tab:severity}
 \begin{tabular}{lr rr rr rr}\toprule
  & Hours & \multicolumn{2}{c}{1 h before} & \multicolumn{2}{c}{Incident hour} & \multicolumn{2}{c}{1 h after}\\
 Incident type & exposed & coef. & (SE) & coef. & (SE) & coef. & (SE)\\\midrule
 """ + "\n".join(body) + r"""
 \bottomrule\end{tabular}
 \begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
-Notes: Hourly regression of $\log(1+\text{Claude-trailer commits})$ on incident exposure (share of the hour covered), by severity $\times$ scope, with two leads and three lags of each, $\log(1+\text{listed commits})$, date and hour-of-week fixed effects. Coefficients $\times 100$ (log points). Newey--West SEs (24 lags) in parentheses; with few exposed hours these are unreliable, which is why the main text uses permutation inference. Excludes the 12 June 2025 Google Cloud outage.
+Notes: Hourly regression of $\log(1+\text{Claude-tagged commits})$ on incident exposure (share of the hour covered), by severity $\times$ scope, with two leads and three lags of each, $\log(1+\text{listed commits})$, date and hour-of-week fixed effects. Coefficients $\times 100$ (log points). Newey--West standard errors (24 lags) in parentheses. With few exposed hours these are only a guide; Table~\ref{tab:robust} gives permutation $p$-values. Excludes the 12 June 2025 Google Cloud outage.
 \end{minipage}\end{table}
 """
 (TEXOUT / "tab_severity.tex").write_text(tab)
@@ -179,21 +185,52 @@ if rob.exists():
                 and not line.startswith("|---"):
             c = [x.strip() for x in line.strip("|").split("|")]
             if sec is None:
-                rows.append(f"{c[0]} & ${c[1].replace('%', '')}$ & $[{c[2].strip('[]')}]$ & {c[3]} \\\\")
+                rows.append((c[0], f"${c[1].replace('%', '')}$ & $[{c[2].strip('[]')}]$ & {c[3]} \\\\"))
             else:
                 jl = c
         if line.startswith("Range of estimates:"):
             lo_, hi_ = re.findall(r"[-+]?\d+\.\d+", line)
             macros["looLo"], macros["looHi"] = lo_, hi_
     macros["pLeadsJoint"] = jl[3]
+    # selected rows of the alternative-specifications table, for the text
+    for lab_, rest in rows:
+        e_, p_ = re.match(r"\$([-+]?[\d.]+)\$ & .* & ([\d.]+)", rest).groups()
+        for start, key in [("Drop 25 Jul", "robJul"), ("Leads -2,-1", "robLeads"), ("Drop ", "robGH")]:
+            if lab_.startswith(start) and f"eff{key}" not in macros and not (key == "robGH" and "Jul" in lab_):
+                macros[f"eff{key}"], macros[f"p{key}"] = e_, p_
+                if key == "robGH":
+                    macros["ghHours"] = re.match(r"Drop (\d+)", lab_).group(1)
+    RLAB = {"Main (lags 0+1)": r"\textbf{Main estimate (incident hour and next)}", "Lag 0 only": "Incident hour only",
+            "Lags 0-3 summed (incl. catch-up)": "Incident hour and next three",
+            "Leads -2,-1 summed, lags in model": "Two hours before (should be zero)",
+            "Lags 0+1, with leads -2..-1 and lags 2..3 in model": "Main, with earlier and later hours in model",
+            "Drop 25 Jul 2025 cluster (4 incidents)": "Drop 25 July 2025 (4 incidents)",
+            "US working hours (13-23 UTC, Mon-Fri)": "US working hours",
+            "Critical only": "Critical incidents", "Major only": "Major incidents", "Minor (API/Claude Code)": "Minor incidents",
+            "Placebo: major/critical claude.ai-only incidents": "claude.ai-only incidents (placebo)",
+            "Cross-placebo: GitHub Copilot incidents": "GitHub Copilot incidents (placebo)"}
+    PANELS = [("A. Timing", ["Main (lags 0+1)", "Lag 0 only", "Lags 0-3", "Leads -2,-1", "Lags 0+1, with leads"]),
+              ("B. Sample", ["Drop 25 Jul", "Weekdays only", "US working hours", "Other hours", "Drop "]),
+              ("C. Which incidents", ["Critical only", "Major only", "Minor", "Placebo:", "Cross-placebo"])]
+    lines_, used = [], set()
+    for title, keys in PANELS:
+        lines_.append(r"\multicolumn{4}{l}{\emph{" + title + r"}}\\")
+        for k_ in keys:
+            for lab_, rest in rows:
+                if lab_.startswith(k_) and lab_ not in used:
+                    used.add(lab_)
+                    nice = RLAB.get(lab_) or re.sub(r"Drop (\d+) hours with GitHub incidents.*", r"Drop \1 hours with GitHub incidents", lab_)
+                    lines_.append(f"\\quad {nice} & {rest}")
+                    break
+    assert len(used) == len(rows), [r_[0] for r_ in rows if r_[0] not in used]
     tex_r = r"""\begin{table}[t]\centering\small
-\caption{Robustness of the pooled tagged-commit effect}\label{tab:robust}
+\caption{Claude-tagged commits: alternative specifications}\label{tab:robust}
 \begin{tabular}{lrcr}\toprule
 Specification & Effect & Placebo 95\% range & Perm.\ $p$\\\midrule
-""" + "\n".join(rows).replace("Main (lags 0+1)", r"\textbf{Main (lags 0+1)}") + r"""
+""" + "\n".join(lines_) + r"""
 \bottomrule\end{tabular}
 \begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
-Notes: Outcome $\log(1+\text{Claude-tagged commits})$; effect is the sum of the listed coefficients $\times100$. Unless stated, treatment is the pooled exposure to major/critical incidents touching the API or Claude Code and the effect sums lags 0 and 1. Each row re-dates the row's own incidents 500 times. US working hours are 13--23 UTC on weekdays.
+Notes: Outcome $\log(1+\text{Claude-tagged commits})$, hourly, June--September 2025. Unless stated, the treatment is major or critical incidents touching the API or Claude Code, and the effect is the sum of the incident-hour and next-hour coefficients $\times100$. Each row re-dates its own incidents 500 times; the range and $p$-value come from those re-datings, so the main row differs slightly from the text, which uses 1{,}000. US working hours are 13--23 UTC on weekdays.
 \end{minipage}\end{table}
 """
     (TEXOUT / "tab_robust.tex").write_text(tex_r.replace("&", "&").replace("%", r"\%").replace(r"\\%", r"\%"))
@@ -246,29 +283,31 @@ if cf.exists():
     m_ = re.search(r"Treatment: (\d+) major/critical", txt); macros["cIncidents"] = m_.group(1)
     for k_, lab in [("cHeavyN", "claude_heavy"), ("cLightN", "claude_light"), ("cOtherN", "other_ai"), ("cControlN", "control")]:
         m_ = re.search(lab + r" ([\d,]*\d)", txt); macros[k_] = m_.group(1) if m_ else "?"
+    if "?" not in (macros["cHeavyN"], macros["cLightN"]):
+        macros["cLightPerHeavy"] = str(round(int(macros["cLightN"].replace(",", "")) / int(macros["cHeavyN"].replace(",", ""))))
     def trow(lab, key, holm_=False):
         if f"eff{key}" not in macros:
             return ""
         hcol = f" & {macros.get('holm' + key, '')}" if holm_ else " & "
         return (f"{lab} & ${float(macros['eff' + key]):+.1f}$ & $[{macros['lo' + key]}, {macros['hi' + key]}]$ & "
                 f"{macros['p' + key]}{hcol} \\\\")
-    rows_c = [r"\multicolumn{5}{l}{\emph{Primary (pre-registered)}}\\",
-              trow(r"\textbf{Heavy Claude users' pushes vs.\ controls}", "CHeavy"),
-              r"\multicolumn{5}{l}{\emph{Secondary and placebo group (Holm-adjusted)}}\\",
+    rows_c = [r"\multicolumn{5}{l}{\emph{The one pre-registered test}}\\",
+              trow(r"\textbf{Heavy Claude users}", "CHeavy"),
+              r"\multicolumn{5}{l}{\emph{Other groups (Holm-adjusted)}}\\",
               trow("All Claude users", "CAll", True), trow("Light Claude users", "CLight", True),
               trow("Other-AI users (placebo)", "COther", True),
-              r"\multicolumn{5}{l}{\emph{Heavy users, other specifications}}\\",
-              trow("Lags 0--3 summed (catch-up)", "CCatch"), trow("Critical incidents only", "CCrit"),
-              trow("Major incidents only", "CMajor"), trow("Placebo: claude.ai-only incidents", "CApp"),
-              trow("Cross-placebo: GitHub Copilot incidents", "CCop")]
+              r"\multicolumn{5}{l}{\emph{Heavy users, other checks}}\\",
+              trow("Incident hour and next three", "CCatch"), trow("Critical incidents", "CCrit"),
+              trow("Major incidents", "CMajor"), trow("claude.ai-only incidents (placebo)", "CApp"),
+              trow("GitHub Copilot incidents (placebo)", "CCop")]
     tab_c = r"""\begin{table}[t]\centering\small
-\caption{Confirmation sample: frozen cohorts, October 2025 -- August 2026}\label{tab:confirm}
+\caption{Test on new data, October 2025 to August 2026}\label{tab:confirm}
 \begin{tabular}{lrcrr}\toprule
  & Effect & Placebo 95\% range & Perm.\ $p$ & Holm $p$\\\midrule
 """ + "\n".join(r_ for r_ in rows_c if r_) + r"""
 \bottomrule\end{tabular}
 \begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
-Notes: Specification fixed in a pre-analysis plan committed before the outcome data were analyzed. Cohorts are classified once from the 28 days before 8 October 2025 (heavy: $\geq$40 tagged commits; light: 1--39). Outcome: log pushes per cohort member minus the same for controls, hourly; effect is the sum of lag-0 and lag-1 coefficients on exposure to major/critical incidents touching the API or Claude Code, $\times100$; date and hour-of-week fixed effects; 1{,}000 permutation re-datings.
+Notes: The test was fixed in a plan committed and pushed before any outcome from this period was computed. Developers are grouped once, from the 28 days before 8 October 2025 (heavy: 40 or more tagged commits; light: 1--39). Outcome: log pushes per group member minus the same for developers with no AI markers, hourly. Effect: sum of the incident-hour and next-hour coefficients on major or critical incidents touching the API or Claude Code, $\times100$, with date and hour-of-week fixed effects; 1{,}000 re-datings.
 \end{minipage}\end{table}
 """
     (TEXOUT / "tab_confirm.tex").write_text(tab_c)
@@ -276,6 +315,50 @@ Notes: Specification fixed in a pre-analysis plan committed before the outcome d
     if m_:
         macros["pCLeads"] = m_.group(1)
 
-tex = "% Auto-generated by code/export_numbers.py. Do not edit by hand.\n" + "".join(
+# ---- Absolute values, for sentences that say "fall by" or "less" ----
+macros["evZeroAbs"] = macros["evZero"].lstrip("-")
+if "effCHeavy" in macros:
+    macros["effCHeavyAbs"] = macros["effCHeavy"].lstrip("-")
+
+# ---- Data facts quoted in the text ----
+macros["nBadHours"] = str(len(F.drop_bad_hours(F.hourly_series(keep_bad=True))[1]))
+by_month = s.groupby(s.ts.dt.month).claude.mean()
+macros["taggedJun"] = f"{round(by_month.loc[6], -2):.0f}"
+macros["taggedAug"] = f"{round(by_month.loc[8], -2):.0f}"
+heavy_share = (m.cpm_claude_heavy * m.members_claude_heavy).sum() / (m.cpm_claude_user * m.members_claude_user).sum()
+macros["heavyShareTagged"] = f"{100 * heavy_share:.0f}"
+if cf.exists():
+    m_ = re.search(r"\((\d+) under-recorded hours dropped\)", txt)
+    macros["cBadHours"] = m_.group(1)
+
+# ---- Further checks (output/results_checks.md) ----
+ck = OUT / "results_checks.md"
+if ck.exists():
+    for key, lab in [("ChkValid", "Re-dated only within the sample"), ("ChkNoCtrl", "No control for listed commits"),
+                     ("ChkValidHeavy", "Heavy users' pushes, re-dated only within")]:
+        e, lo, hi, p = perm_row(lab, "results_checks.md")
+        macros[f"eff{key}"], macros[f"p{key}"] = f"{e:.1f}", f"{p:.3f}"
+        macros[f"lo{key}"], macros[f"hi{key}"] = f"{lo:.1f}", f"{hi:+.1f}"
+        macros[f"p{key}Txt"] = "p<0.001" if p == 0 else f"p={p:.3f}"   # 1,000 draws: 0 means below 0.001
+    macros["keptMean"] = re.search(r"on average ([\d.]+) of", ck.read_text()).group(1)
+
+
+# ---- Heavy users' push gap against the no-replacement benchmark (-tau*|pi|, 2025), from saved placebo draws ----
+def bench_p(path, bench):
+    """Two-sided permutation p for H0: effect = bench, using the placebo draws as the null distribution of the error."""
+    d = pd.read_csv(path)
+    return np.mean(np.abs(d.draw.values) >= abs(d.actual.iloc[0] - bench))
+
+
+bench = -float(macros["onlyTaggedHeavy"])
+if (OUT / "perm_draws_heavy.csv").exists():
+    macros["pBench"] = f"{bench_p(OUT / 'perm_draws_heavy.csv', bench):.3f}"
+if (OUT / "perm_draws_confirm.csv").exists():
+    macros["pCBench"] = f"{bench_p(OUT / 'perm_draws_confirm.csv', bench):.3f}"
+    # rigor audit (2026-12-07): the same test against the benchmark from the extended 2025 sample
+    if "onlyTaggedHeavyExt" in macros:
+        macros["pCBenchExt"] = f"{bench_p(OUT / 'perm_draws_confirm.csv', -float(macros['onlyTaggedHeavyExt'])):.3f}"
+
+tex ="% Auto-generated by code/export_numbers.py. Do not edit by hand.\n" + "".join(
     f"\\newcommand{{\\{k}}}{{{v.replace(',', '{,}')}}}\n" for k, v in macros.items())
 (TEXOUT / "numbers.tex").write_text(tex)

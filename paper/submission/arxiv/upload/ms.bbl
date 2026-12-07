@@ -1,0 +1,254 @@
+\begin{thebibliography}{34}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Allcott et~al.(2016)Allcott, Collard-Wexler, and
+  O'Connell]{allcott2016electricity}
+Hunt Allcott, Allan Collard-Wexler, and Stephen~D. O'Connell.
+\newblock How do electricity shortages affect industry? {Evidence} from
+  {India}.
+\newblock \emph{American Economic Review}, 106\penalty0 (3):\penalty0 587--624,
+  2016.
+\newblock \doi{10.1257/aer.20140389}.
+
+\bibitem[{Anthropic}(2026)]{anthropic2025claudecode}
+{Anthropic}.
+\newblock {Claude Code} settings reference: Attribution.
+\newblock \url{https://code.claude.com/docs/en/settings-reference}, 2026.
+\newblock Accessed December 2026. The page now documents a co-author line that
+  names the model; the 2025 default described in the text is no longer shown
+  there.
+
+\bibitem[Becker et~al.(2025)Becker, Rush, Barnes, and
+  Rein]{becker2025measuring}
+Joel Becker, Nate Rush, Elizabeth Barnes, and David Rein.
+\newblock Measuring the impact of early-2025 {AI} on experienced open-source
+  developer productivity.
+\newblock arXiv:2507.09089, 2025.
+
+\bibitem[Borwankar et~al.(2026)Borwankar, Khern-am nuai, Pocheptsova~Ghosh, and
+  Kannan]{borwankar2026unraveling}
+Sameer Borwankar, Warut Khern-am nuai, Anastasiya Pocheptsova~Ghosh, and
+  Karthik Kannan.
+\newblock Unraveling the impact: An empirical investigation of {ChatGPT}'s
+  exclusion from {Stack Overflow}.
+\newblock \emph{Information Systems Research}, 2026.
+\newblock \doi{10.1287/isre.2024.1235}.
+\newblock Published online 14 August 2026.
+
+\bibitem[Brynjolfsson et~al.(2025)Brynjolfsson, Li, and
+  Raymond]{brynjolfsson2025generative}
+Erik Brynjolfsson, Danielle Li, and Lindsey Raymond.
+\newblock Generative {AI} at work.
+\newblock \emph{Quarterly Journal of Economics}, 140\penalty0 (2):\penalty0
+  889--942, 2025.
+\newblock \doi{10.1093/qje/qjae044}.
+
+\bibitem[Cao et~al.(2026)Cao, Wang, and Yang]{cao2026generative}
+Charles Cao, Wei Wang, and Deli Yang.
+\newblock Does generative {AI} enhance liquidity of cryptocurrency markets?
+  theory and evidence from {ChatGPT} outages.
+\newblock SSRN Working Paper 6885378, 2026.
+
+\bibitem[Cheng et~al.(2025)Cheng, Lin, and Zhao]{cheng2025outages}
+Qiang Cheng, Pengkai Lin, and Yue Zhao.
+\newblock Does generative {AI} facilitate investor trading? {Early} evidence
+  from {ChatGPT} outages.
+\newblock \emph{Journal of Accounting and Economics}, 80\penalty0
+  (2--3):\penalty0 101821, 2025.
+\newblock \doi{10.1016/j.jacceco.2025.101821}.
+
+\bibitem[Chu et~al.(2025)Chu, Talluri, Lu, and Iosup]{chu2025empirical}
+Xiaoyu Chu, Sacheendra Talluri, Qingxian Lu, and Alexandru Iosup.
+\newblock An empirical characterization of outages and incidents in public
+  services for large language models.
+\newblock In \emph{Proceedings of the 16th ACM/SPEC International Conference on
+  Performance Engineering (ICPE '25)}, pages 69--80, 2025.
+\newblock \doi{10.1145/3676151.3719372}.
+
+\bibitem[Conley and Taber(2011)]{conley2011inference}
+Timothy~G. Conley and Christopher~R. Taber.
+\newblock Inference with ``difference in differences'' with a small number of
+  policy changes.
+\newblock \emph{Review of Economics and Statistics}, 93\penalty0 (1):\penalty0
+  113--125, 2011.
+\newblock \doi{10.1162/REST_a_00049}.
+
+\bibitem[Cui et~al.(2024)Cui, Demirer, Jaffe, Musolff, Peng, and
+  Salz]{cui2024effects}
+Zheyuan~(Kevin) Cui, Mert Demirer, Sonia Jaffe, Leon Musolff, Sida Peng, and
+  Tobias Salz.
+\newblock The effects of generative {AI} on high skilled work: Evidence from
+  three field experiments with software developers.
+\newblock SSRN Working Paper 4945566, 2024.
+
+\bibitem[Daniotti et~al.(2026)Daniotti, Wachs, Feng, and
+  Neffke]{daniotti2026who}
+Simone Daniotti, Johannes Wachs, Xiangnan Feng, and Frank Neffke.
+\newblock Who is using {AI} to code? {Global} diffusion and impact of
+  generative {AI}.
+\newblock \emph{Science}, 391\penalty0 (6787):\penalty0 831--835, 2026.
+\newblock \doi{10.1126/science.adz9311}.
+
+\bibitem[Dell'Acqua et~al.(2023)Dell'Acqua, McFowland~III, Mollick,
+  Lifshitz-Assaf, Kellogg, Rajendran, Krayer, Candelon, and
+  Lakhani]{dellacqua2023navigating}
+Fabrizio Dell'Acqua, Edward McFowland~III, Ethan~R. Mollick, Hila
+  Lifshitz-Assaf, Katherine Kellogg, Saran Rajendran, Lisa Krayer,
+  Fran{\c{c}}ois Candelon, and Karim~R. Lakhani.
+\newblock Navigating the jagged technological frontier: Field experimental
+  evidence of the effects of {AI} on knowledge worker productivity and quality.
+\newblock Working Paper 24-013, Harvard Business School, 2023.
+
+\bibitem[Fisher-Vanden et~al.(2015)Fisher-Vanden, Mansur, and
+  Wang]{fishervanden2015electricity}
+Karen Fisher-Vanden, Erin~T. Mansur, and Qiong~(Juliana) Wang.
+\newblock Electricity shortages and firm productivity: Evidence from {China}'s
+  industrial firms.
+\newblock \emph{Journal of Development Economics}, 114:\penalty0 172--188,
+  2015.
+\newblock \doi{10.1016/j.jdeveco.2015.01.002}.
+
+\bibitem[{GitHub}(2025)]{github2025events}
+{GitHub}.
+\newblock Upcoming changes to {GitHub} {Events} {API} payloads.
+\newblock GitHub Changelog,
+  \url{https://github.blog/changelog/2025-08-08-upcoming-changes-to-github-events-api-payloads/},
+  2025.
+\newblock 8 August 2025.
+
+\bibitem[He(2026)]{he2026chatgpt}
+Xiaoxue He.
+\newblock When {ChatGPT} stops talking: {GenAI}-induced retail herding and
+  systematic risk.
+\newblock SSRN Working Paper 6350140, 2026.
+
+\bibitem[Hoffmann et~al.(2024)Hoffmann, Boysel, Nagle, Peng, and
+  Xu]{hoffmann2024generative}
+Manuel Hoffmann, Sam Boysel, Frank Nagle, Sida Peng, and Kevin Xu.
+\newblock Generative {AI} and the nature of work.
+\newblock CESifo Working Paper 11479, CESifo, 2024.
+
+\bibitem[Holm(1979)]{holm1979simple}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6\penalty0 (2):\penalty0
+  65--70, 1979.
+\newblock URL \url{https://www.jstor.org/stable/4615733}.
+
+\bibitem[Horikawa et~al.(2026)Horikawa, Li, Kashiwa, Ouatiti, Sayagh, Adams,
+  Iida, and Hassan]{horikawa2026agent}
+Kosei Horikawa, Hao Li, Yutaro Kashiwa, Youssef~Esseddiq Ouatiti, Mohammed
+  Sayagh, Bram Adams, Hajimu Iida, and Ahmed~E. Hassan.
+\newblock Agent or human? {Detecting} commits by {AI} coding agents in the
+  absence of authorship signatures.
+\newblock arXiv:2610.36229, 2026.
+
+\bibitem[Hua(2026)]{hua2026higher}
+Yining Hua.
+\newblock Higher-scoring coding models did not get more work done.
+\newblock arXiv:2611.23216, 2026.
+
+\bibitem[Khosravani and Mockus(2026)]{khosravani2026detecting}
+Arsham Khosravani and Audris Mockus.
+\newblock Detecting {AI} coding agents in open source: A validated multi-method
+  census of 180 million repositories.
+\newblock arXiv:2606.24429, 2026.
+
+\bibitem[Kreitmeir and Raschky(2024)]{kreitmeir2024heterogeneous}
+David Kreitmeir and Paul~A. Raschky.
+\newblock The heterogeneous productivity effects of generative {AI}.
+\newblock arXiv:2403.01964, 2024.
+
+\bibitem[Kreitmeir and Raschky(2023)]{kreitmeir2023unintended}
+David~H. Kreitmeir and Paul~A. Raschky.
+\newblock The unintended consequences of censoring digital technology --
+  evidence from {Italy's} {ChatGPT} ban.
+\newblock arXiv:2304.09339, 2023.
+
+\bibitem[Li et~al.(2025)Li, Zhang, and Hassan]{li2025rise}
+Hao Li, Haoxiang Zhang, and Ahmed~E. Hassan.
+\newblock The rise of {AI} teammates in software engineering ({SE}) 3.0: How
+  autonomous coding agents are reshaping software engineering.
+\newblock arXiv:2507.15003, 2025.
+
+\bibitem[MacKinnon and Webb(2020)]{mackinnon2020randomization}
+James~G. MacKinnon and Matthew~D. Webb.
+\newblock Randomization inference for difference-in-differences with few
+  treated clusters.
+\newblock \emph{Journal of Econometrics}, 218\penalty0 (2):\penalty0 435--450,
+  2020.
+\newblock \doi{10.1016/j.jeconom.2020.04.024}.
+
+\bibitem[Murphy-Hill et~al.(2026)Murphy-Hill, Butler, and
+  Savelieva]{murphyhill2026adoption}
+Emerson Murphy-Hill, Jenna Butler, and Alexandra Savelieva.
+\newblock Adoption and impact of command-line {AI} coding agents: A study of
+  {Microsoft}'s early 2026 rollout of {Claude Code} and {GitHub Copilot CLI}.
+\newblock arXiv:2607.01418, 2026.
+
+\bibitem[Noy and Zhang(2023)]{noy2023experimental}
+Shakked Noy and Whitney Zhang.
+\newblock Experimental evidence on the productivity effects of generative
+  artificial intelligence.
+\newblock \emph{Science}, 381\penalty0 (6654):\penalty0 187--192, 2023.
+\newblock \doi{10.1126/science.adh2586}.
+
+\bibitem[Peng et~al.(2023)Peng, Kalliamvakou, Cihon, and
+  Demirer]{peng2023impact}
+Sida Peng, Eirini Kalliamvakou, Peter Cihon, and Mert Demirer.
+\newblock The impact of {AI} on developer productivity: Evidence from {GitHub
+  Copilot}.
+\newblock arXiv:2302.06590, 2023.
+
+\bibitem[Quispe and Grijalba(2024)]{quispe2024impact}
+Alexander Quispe and Rodrigo Grijalba.
+\newblock Impact of the availability of {ChatGPT} on software development: A
+  synthetic difference in differences estimation using {GitHub} data.
+\newblock arXiv:2406.11046, 2024.
+
+\bibitem[Quispe and Xu(2026)]{quispe2026agentic}
+Alexander Quispe and Kevin Xu.
+\newblock Agentic delegation and the language frontier of software developers:
+  A model and evidence from {Claude Code} on {GitHub}.
+\newblock arXiv:2605.25438, 2026.
+
+\bibitem[Robbes et~al.(2026)Robbes, Matricon, Degueule, Hora, and
+  Zacchiroli]{robbes2026agentic}
+Romain Robbes, Th{\'e}o Matricon, Thomas Degueule, Andre Hora, and Stefano
+  Zacchiroli.
+\newblock Agentic much? {Adoption} of coding agents on {GitHub}.
+\newblock arXiv:2601.18341, 2026.
+
+\bibitem[Song et~al.(2026)Song, Agarwal, and Wen]{song2024impact}
+Fangchen Song, Ashish Agarwal, and Wen Wen.
+\newblock The impact of generative {AI} on collaborative open-source software
+  development: Evidence from {GitHub Copilot}.
+\newblock \emph{Information Systems Research}, 2026.
+\newblock \doi{10.1287/isre.2024.1361}.
+\newblock Published online 24 September 2026.
+
+\bibitem[Watanabe et~al.(2025)Watanabe, Li, Kashiwa, Reid, Iida, and
+  Hassan]{watanabe2025agentic}
+Miku Watanabe, Hao Li, Yutaro Kashiwa, Brittany Reid, Hajimu Iida, and Ahmed~E.
+  Hassan.
+\newblock On the use of agentic coding: An empirical study of pull requests on
+  {GitHub}.
+\newblock arXiv:2509.14745, 2025.
+
+\bibitem[Wu(2026)]{wu2026aida}
+Wenbin Wu.
+\newblock {AIDA}: An {AI} outage registry with evidence from on-chain {MEV}.
+\newblock arXiv:2611.01656, 2026.
+
+\bibitem[Yeverechyahu et~al.(2024)Yeverechyahu, Mayya, and
+  Oestreicher-Singer]{yeverechyahu2024impact}
+Doron Yeverechyahu, Raveesh Mayya, and Gal Oestreicher-Singer.
+\newblock The impact of large language models on open-source innovation:
+  Evidence from {GitHub Copilot}.
+\newblock arXiv:2409.08379, 2024.
+
+\end{thebibliography}
