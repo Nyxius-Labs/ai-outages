@@ -6,7 +6,7 @@ The original plan, `docs/confirmation_plan.md` (commit 17e3ff7, pushed 02:41 UTC
 
 ## 1. The coverage collapse is inside the window, and the data-quality rule does not catch it
 The plan says GH Archive's coverage collapses "from early August 2026" and that this is "handled by the existing data-quality rule" (drop hours with fewer pushes than half the centred 168-hour median). That is wrong in two ways.
-- Cohort pushes per member start falling in mid-July 2026. From June 2026 to 1–15 August 2026 they fall by 53% for heavy users and 70% for controls (`output/results_onset.md`).
+- Cohort pushes per member start falling in early July 2026. From June 2026 to 1–15 August 2026 they fall by 53% for heavy users and 70% for controls (`output/results_onset.md`).
 - The rule looks at total pushes, which rise over the same period (+19%), so it drops only 32 hours in the whole window.
 
 The registered test was run exactly as written, on the full window to 15 August 2026. Ending the window on 31 July 2026, a check made after the result was known, gives a similar estimate (`output/results_audit.md`).

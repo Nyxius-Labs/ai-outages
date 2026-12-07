@@ -54,7 +54,7 @@ make data data-ext panels results results-ext
 ```
 
 ## Data notes
-- GitHub removed commit messages from public PushEvents at 2025-10-08 17:00 UTC, so trailer-based measurement ends then. GH Archive recorded almost nothing from then to 2025-10-14 20:00 UTC. From mid-July 2026 its coverage of the cohorts falls sharply (pushes per member −53% heavy, −70% controls, June vs 1–15 Aug 2026) while total pushes rise, so the data-quality rule does not catch it.
+- GitHub removed commit messages from public PushEvents at 2025-10-08 17:00 UTC, so trailer-based measurement ends then. GH Archive recorded almost nothing from then to 2025-10-14 20:00 UTC. From early July 2026 its coverage of the cohorts falls sharply (pushes per member −53% heavy, −70% controls, June vs 1–15 Aug 2026) while total pushes rise, so the data-quality rule does not catch it.
 - Hours with under half the trailing-week median pushes are dropped (e.g. 8 Sep 2025 18–23 UTC, GitHub's Events API brownout). Leads and lags are matched on clock time.
 - GH Archive is missing 3 hours in the window, including 17–18 UTC on 12 Jun 2025 (the Google Cloud outage). That date is excluded from the main specification as a common shock.
 - Status-page incident data © the respective providers; GH Archive data is public GitHub event data.

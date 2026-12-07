@@ -178,7 +178,9 @@ def main():
              auInvlo=f"{100*inv[0]:.1f}", auInvhi=f"{100*inv[1]:.1f}",
              auPct=f"{100*(np.exp(a_y)-1):.1f}", auEffAbs=f"{abs(100*a_y):.1f}",
              auPctAbs=f"{abs(100*(np.exp(a_y)-1)):.1f}",
-             auNWWlo=f"{100*(a_y-1.96*se['nw168']['s'][1]):.1f}", auNWWhi=f"{100*(a_y+1.96*se['nw168']['s'][1]):.1f}")
+             auNWWlo=f"{100*(a_y-1.96*se['nw168']['s'][1]):.1f}", auNWWhi=f"{100*(a_y+1.96*se['nw168']['s'][1]):.1f}",
+             auCLlo=f"{100*(a_y-1.96*se['week']['s'][1]):.1f}", auCLhi=f"{100*(a_y+1.96*se['week']['s'][1]):.1f}",
+             auCLBlo=f"{100*(a_y-1.96*se['week7']['s'][1]):.1f}", auCLBhi=f"{100*(a_y+1.96*se['week7']['s'][1]):.1f}")
     L += ["## 1. Registered effect (lags 0+1) with confidence intervals", "",
           "| Method | Effect | SE | 95% CI |", "|---|---|---|---|",
           f"| Permutation (this seed) | {100*a_y:+.1f} | p = {pval(a_y, d_y):.3f} | inverted test: [{100*inv[0]:+.1f}, {100*inv[1]:+.1f}] |"]
