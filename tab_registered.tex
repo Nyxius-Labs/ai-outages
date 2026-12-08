@@ -1,0 +1,20 @@
+\begin{table}[t]\centering\small
+\caption{Every test in the registered plan, October 2025 to August 2026}\label{tab:registered}
+\begin{tabular}{lrrrrc}\toprule
+ & Incidents & Effect & Perm.\ $p$ & Holm $p$ & 95\% interval\\\midrule
+\multicolumn{6}{l}{\emph{Primary test (heavy users)}}\\
+\textbf{Heavy Claude users} & 88 & $-11.3$ & 0.009 &  & $[-18.7, -3.8]$ \\
+\multicolumn{6}{l}{\emph{Other groups, Holm-adjusted across these three}}\\
+All Claude users & 88 & $-3.7$ & 0.047 & 0.141 & $[-7.3, -0.2]$ \\
+Light Claude users & 88 & $-1.5$ & 0.399 & 0.399 & $[-5.2, 2.1]$ \\
+Other-AI users (placebo group) & 88 & $3.1$ & 0.120 & 0.240 & $[-1.3, 7.4]$ \\
+\multicolumn{6}{l}{\emph{Heavy users, registered without adjustment}}\\
+Catch-up: incident hour and next three & 88 & $-8.7$ & 0.069 &  & $[-17.9, 0.6]$ \\
+Critical incidents only & 13 & $-4.8$ & 0.608 &  & $[-26.9, 16.8]$ \\
+Major incidents only & 75 & $-12.1$ & 0.007 &  & $[-19.8, -4.2]$ \\
+claude.ai-only incidents (placebo) & 35 & $3.1$ & 0.581 &  & $[-9.1, 15.3]$ \\
+GitHub Copilot incidents (placebo) & 87 & $-1.8$ & 0.668 &  & $[-11.3, 7.7]$ \\
+\bottomrule\end{tabular}
+\begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
+Notes: Outcome: log pushes per member of the group minus the same for developers with no AI marker in their commits, hourly. Effect: sum of the incident-hour and next-hour coefficients (hours 0 to 3 for catch-up), log points $\times100$, with date and hour-of-week fixed effects. $p$-values are the registered ones (1{,}000 re-datings, \path{code/confirm.py}). The interval inverts a separate set of 1{,}000 re-datings: it is the set of constant effects, placed in the incident hour, that the permutation test does not reject at 5\% (\path{code/audit_review.py}). The plan also listed weighting by group size and said it was unnecessary because group sizes are fixed; it was not run.
+\end{minipage}\end{table}
