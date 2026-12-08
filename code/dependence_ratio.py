@@ -169,6 +169,7 @@ def main():
     hv = ac[ac.group == "claude_heavy"]
     tau_c = float(hv.tagged.sum() / hv.commits.sum())
     tau_cu = float((hv.tagged / hv.commits.clip(lower=1)).mean())
+    tau_cp = float(((hv.tagged / hv.commits.clip(lower=1)) * hv.pushes).sum() / hv.pushes.sum())   # weighted by pushes
 
     # Longer 2025 sample (24 Feb - 30 Sep 2025), unweighted and weighted by lagged group size (as tab_groups)
     os.environ["AO_START"] = "2025-02-24"
@@ -200,9 +201,10 @@ def main():
          f"- rho Jun-Sep 2025 (push gap): {rho25:.2f}; p = {pv(rho25, drho25):.3f}; SD {drho25.std(ddof=1):.2f}; corr with pi* {np.corrcoef(dpi, drho25)[0, 1]:.2f}",
          f"- tau Jun-Sep: by count {tau_w:.4f}, mean of hourly shares {tau_m:.4f}; Feb-Sep: {tau_xw:.4f}, {tau_xm:.4f}",
          f"- tau registered cohort (10 Sep - 8 Oct 2025): by count {tau_c:.4f}; mean of per-user shares {tau_cu:.4f} "
-         "(the per-user mean does not match the outcome, log mean pushes per member, which weights developers by pushes)", ""]
+         "(the per-user mean does not match the outcome, log mean pushes per member, which weights developers by pushes); "
+         f"per-user shares weighted by pushes {tau_cp:.4f}", ""]
     M = dict(drPi=f"{pi:.1f}", drPiP=f"{pv(pi, dpi):.3f}", drTauW=f"{tau_w:.2f}", drTauM=f"{tau_m:.2f}",
-             drTauC=f"{tau_c:.2f}", drTauCU=f"{tau_cu:.2f}", drPiD=f"{pid:.1f}", drPiDP=f"{pv(pid, dpid):.3f}",
+             drTauC=f"{tau_c:.2f}", drTauCU=f"{tau_cu:.2f}", drTauCP=f"{tau_cp:.2f}", drPiD=f"{pid:.1f}", drPiDP=f"{pv(pid, dpid):.3f}",
              drPiX=f"{pix:.1f}", drPiXP=f"{pv(pix, dpix):.3f}", drPiXW=f"{pixw:.1f}", drPiXWP=f"{pv(pixw, dpixw):.3f}",
              drTauXW=f"{tau_xw:.2f}", drTauXM=f"{tau_xm:.2f}")
     rows = [  # label, key, numerator, its draws, tau, pi, pi draws, paired
@@ -210,6 +212,7 @@ def main():
         ("Registered drop; pi Jun-Sep; tau Jun-Sep mean of hourly shares", "MainM", b, db, tau_m, pi, dpi, False),
         ("Registered drop; pi Jun-Sep; tau registered cohort by count", "Coh", b, db, tau_c, pi, dpi, False),
         ("Registered drop; pi Jun-Sep; tau registered cohort, mean of per-user shares (mismatched)", "CohU", b, db, tau_cu, pi, dpi, False),
+        ("Registered drop; pi Jun-Sep; tau registered cohort, per-user shares weighted by pushes", "CohP", b, db, tau_cp, pi, dpi, False),
         ("Registered drop; pi Jun-Sep differenced; tau Jun-Sep by count", "Diff", b, db, tau_w, pid, dpid, False),
         ("Registered drop; pi Feb-Sep; tau Feb-Sep by count", "Ext", b, db, tau_xw, pix, dpix, False),
         ("Registered drop; pi Feb-Sep; tau Feb-Sep mean of hourly shares", "ExtM", b, db, tau_xm, pix, dpix, False),
@@ -240,12 +243,18 @@ def main():
 
     # Variance check: the hour-shift SD of the registered statistic exceeds the weekly placebo SD
     L += ["## Variance check (Fieller, normal approximation)", ""]
+    cl_lo, cl_hi = macro("auCLlo", "paper/numbers_audit.tex"), macro("auCLhi", "paper/numbers_audit.tex")
+    clb_lo, clb_hi = macro("auCLBlo", "paper/numbers_audit.tex"), macro("auCLBhi", "paper/numbers_audit.tex")
+    # week-clustered SE implied by the reported intervals (two choices of week start); the larger is used
+    sd_cl = max(cl_hi - cl_lo, clb_hi - clb_lo) / (2 * 1.96)
+    first = lambda f: float(re.findall(r"\[([-\d.]+), inf\)", f)[0]) if "inf)" in f else (float(re.findall(r"\[([-\d.]+),", f)[0]) if f.startswith("[") else np.nan)
     for key, tau in [("Main", tau_w), ("MainM", tau_m)]:
         bench, sb = tau * pi, tau * dpi.std(ddof=1)
-        f1, f2 = fieller(b, sd_shift, bench, sb), fieller(b, 1.25 * s_b, bench, sb)
-        L.append(f"- {key}: numerator SD = hour-shift SD {sd_shift}: {f1}; numerator SD x1.25: {f2}")
-        lo1 = float(re.findall(r"\[([-\d.]+), inf\)", f1)[0]) if "inf" in f1 else np.nan
-        M[f"dr{key}VLo"] = f"{lo1:.1f}"
+        f1, f2 = fieller(b, sd_shift, bench, sb), fieller(b, sd_cl, bench, sb)
+        L.append(f"- {key}: numerator SD = hour-shift SD {sd_shift}: {f1}; numerator SD = week-clustered SE {sd_cl:.2f}: {f2}")
+        M[f"dr{key}VLo"] = f"{first(f1):.1f}"
+        M[f"dr{key}CLo"] = f"{first(f2):.1f}"
+    M["drSdCl"] = f"{sd_cl:.1f}"
     L.append("")
 
     # Point ratios for the burst-free numerators (no saved placebo draws for these, so no set)

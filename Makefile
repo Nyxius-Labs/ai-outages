@@ -7,7 +7,7 @@
 #   Paper numbers (output/tex) need results-ext, confirm, results (in that order) and audit; export_numbers.py runs at the end of results and confirm.
 PY ?= python3
 
-.PHONY: data data-ext data-conf panels panels-conf results results-ext confirm audit all
+.PHONY: data data-ext data-conf panels panels-conf results results-ext confirm audit dependence all
 all: results
 
 data:
@@ -63,3 +63,8 @@ audit:
 	test -f data/derived/actor_pushes.csv.gz || $(PY) code/build_actor_panel.py
 	$(PY) code/audit_review.py
 	$(PY) code/fig_paper.py
+
+# Dependence ratio (2026-12-08; not part of the plan): needs the registered draws (confirm) and actor_class.csv (audit)
+dependence:
+	cd code && $(PY) dependence_ratio.py
+	cp output/tex/numbers_dependence.tex paper/
