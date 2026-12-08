@@ -30,16 +30,16 @@ First-time submitters to econ need an endorsement (see `../CHECKLIST.md`).
 
 ## Title
 
-When the Model Goes Down: AI Outages and Software Output
+When the Model Goes Down: AI Outages and Developer Activity on GitHub
 
-## Abstract (paste into the arXiv form; 1,452 characters, limit 1,920)
+## Abstract (paste into the arXiv form; 1,755 characters, limit 1,920)
 
 See `abstract.txt`. arXiv abstracts are plain text: no LaTeX, no line breaks inside paragraphs.
 
 ## Comments line
 
 ```
-15 pages, 2 figures, 4 tables. Data and code: https://github.com/Nyxius-Labs/ai-outages
+26 pages, 4 figures, 6 tables. Data and code: https://github.com/Nyxius-Labs/ai-outages
 ```
 
 If the paper is accepted at a venue before posting, add it, for example "Presented at the 18th Paris Conference on Digital Economics, 2027". Do not write "under review at ..." for double-blind venues.

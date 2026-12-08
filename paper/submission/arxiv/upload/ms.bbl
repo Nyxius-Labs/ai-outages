@@ -1,4 +1,4 @@
-\begin{thebibliography}{34}
+\begin{thebibliography}{36}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -13,6 +13,14 @@ Hunt Allcott, Allan Collard-Wexler, and Stephen~D. O'Connell.
 \newblock \emph{American Economic Review}, 106\penalty0 (3):\penalty0 587--624,
   2016.
 \newblock \doi{10.1257/aer.20140389}.
+
+\bibitem[{Amazon Web Services}(2025)]{aws2025summary}
+{Amazon Web Services}.
+\newblock Summary of the {Amazon DynamoDB} service disruption in the {Northern
+  Virginia} (us-east-1) region.
+\newblock \url{https://aws.amazon.com/message/101925/}, 2025.
+\newblock Post-event summary; event from 11:48 PM PDT on 19 October to 2:20 PM
+  PDT on 20 October 2025.
 
 \bibitem[{Anthropic}(2026)]{anthropic2025claudecode}
 {Anthropic}.
@@ -215,6 +223,13 @@ Alexander Quispe and Kevin Xu.
 \newblock Agentic delegation and the language frontier of software developers:
   A model and evidence from {Claude Code} on {GitHub}.
 \newblock arXiv:2605.25438, 2026.
+
+\bibitem[Rambachan and Roth(2023)]{rambachan2023more}
+Ashesh Rambachan and Jonathan Roth.
+\newblock A more credible approach to parallel trends.
+\newblock \emph{Review of Economic Studies}, 90\penalty0 (5):\penalty0
+  2555--2591, 2023.
+\newblock \doi{10.1093/restud/rdad018}.
 
 \bibitem[Robbes et~al.(2026)Robbes, Matricon, Degueule, Hora, and
   Zacchiroli]{robbes2026agentic}

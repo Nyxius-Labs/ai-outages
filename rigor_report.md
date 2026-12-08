@@ -8,7 +8,7 @@ Date: 2026-12-07; round 5 (outside review) 2026-12-08. Branch `rigor-audit` (loc
 
 ## Verdict
 
-**PASS (with disclosed limits), and WRONG_BEFORE = yes.** The registered test is reproduced exactly and followed the plan. Every MAJOR finding in four rounds is fixed in the paper, code, README, plan amendment and submission package on `rigor-audit`. The paper no longer claims "no catch-up", "ships less code", "rules out replacement", or that placebos "show nothing". It now leads with the qualifications: the p-value is somewhat too small, the result is not significant with ±24 h modelled, about half the drop is burst pushing, timing is unsettled, and a general activity dip cannot be excluded. One item is outside this branch's reach: the **published blog** still states the old claims (section below). Correcting it is an outward action for the coordinator or owner.
+**PASS (with disclosed limits), and WRONG_BEFORE = yes.** The registered test is reproduced exactly and followed the plan. Every MAJOR finding in four rounds is fixed in the paper, code, README, plan amendment and submission package on `rigor-audit`. The paper no longer claims "no catch-up", "ships less code", "rules out replacement", or that placebos "show nothing". It now leads with the qualifications: the p-value is somewhat too small, the result is not significant with ±24 h modelled, about half the drop is burst pushing, timing is unsettled, and a general activity dip cannot be excluded. The published blog was corrected in round 5 by the coordinator's authorization (nyxius-labs commits c70038e, merged in PR #13, and f8da402 on the local branch `blog-ai-outages-final`, not pushed by this session); the section below records what changed.
 
 ## Round 5 (2026-12-08): outside review of 7 December
 
@@ -27,7 +27,7 @@ An outside review (`~/active-papers/.coord/reviews_2026-12-07.md`, "When the Mod
   - 1 of 49 coefficients lies outside its band.
   - The crude bound of 9.1 was dropped as non-diagnostic.
 - **Dip before the posted start:** −11.3 (p 0.029) in the −3..+4 model. It is unexplained.
-  - Re-timing to the earliest linked incident: −8.8. Random re-timing of as many incidents: −7.2 on average, a larger reduction in 92% of draws. So the rule gives no evidence of late posting.
+  - Re-timing to the earliest linked incident: −8.8. Random re-timing of as many incidents: −7.2 on average, a larger reduction in 92% of draws. So the rule gives no evidence of late posting, though it cannot rule late posting out.
   - Launch exclusion: registered statistic −11.4.
   - Placebo pre-periods +0.1 and −3.2, with wide intervals.
   - The AWS and Fable 5 checks could not fail and are demoted.
@@ -60,14 +60,14 @@ An outside review (`~/active-papers/.coord/reviews_2026-12-07.md`, "When the Mod
 
 **Checks made after the test** (`make audit`) change what the result can carry:
 - **The registered p-value is somewhat too small.** Moving all incidents by 4–168 hours (330 shifts): 9.7% fall outside the registered placebo band (nominal 5%), but only 4/330 are as large as −11.3 (rank p 0.015; 0/330 with real exposure controlled). Swings of +12 occur 21–23 h before incidents.
-- **The estimate depends on a short event window.** With hours −24..+24 in the model, the incident hour and next give −7.3 (p 0.089; NW [−13.3, −1.2]) with exposure terms and −8.1 (p 0.266; [−18.2, +2.1]) with onset markers.
+- **The estimate depends on a short event window.** With hours −24..+24 in the model, the incident hour and next give −7.3 (p 0.078, interval [−15.3, +0.8]; `results_review.md`) with exposure terms, measured against hours more than a day away, and −8.1 (p 0.256) with onset markers. Against the rest of that window they are 8.5 lower (p 0.032), and 7.9 lower than the day before alone (p 0.060).
 - **Tool loss vs a general activity dip cannot be separated.** In 2025, heavy users' untagged commits move −13.7 (p 0.65) vs tagged −10.0 (p 0.46), both imprecise.
 - **Benchmark.** τ = 0.34 is a mean of hourly shares; by count it is 0.24, giving a no-replacement benchmark of 2.9% (p 0.036) instead of 4.2% (p 0.065); 0.702 with the extended-sample benchmark.
 - **Timing before the posted start is unsettled.** The sum of hours −3..−1 is −11.3 in the exposure model (p 0.015) and −13.1 when incidents are capped at 1 hour. In an onset-dummy event study it is −3.2 (interval [−15.5, +9.1]). The incident texts state onset delays of a median 9 minutes; in round 5, re-timing to linked incidents shrinks the dip no more than random re-timing does, so the dip is unexplained.
-- **About half of the drop is burst pushing.** With pushes capped at 10 per developer-hour, the drop is −5.2 (p ≈ 0.04, interval [−8.2, −2.2]). The share of heavy users who push falls −3.9 (p ≈ 0.06).
+- **About half of the drop is burst pushing.** With pushes capped at 10 per developer-hour, the drop is −5.2 (p 0.028, interval [−9.6, −0.7]; `results_review.md`). The share of heavy users who push falls −3.9 (p 0.061).
 - **Catch-up within a day cannot be ruled out.** Hours +2..+24 sum to +25.1 [−0.3, +50.6] in the exposure model and +17.4 [−46.8, +81.6] in the onset model.
 - **Some checks support the drop:**
-  - window ending 30 Jun 2026: −12.8 (p 0.011);
+  - window ending 30 Jun 2026: −12.8 (p 0.015);
   - long incidents dropped: −9.0;
   - incidents capped at 3 hours: −12.1;
   - joint week re-dating: p = 0.023, the minimum possible with 43 shifts.
@@ -122,14 +122,14 @@ An outside review (`~/active-papers/.coord/reviews_2026-12-07.md`, "When the Mod
 
 ## Published blog (nyxius.io/blog/ai-outages/): sentences now wrong, with replacement text (round 5)
 
-The blog is in `~/ext/nyxius-labs/blog/ai-outages/index.html`. It was not edited. Each item gives the old text, then the replacement.
+The blog is in `~/ext/nyxius-labs/blog/ai-outages/index.html`. Status: these 13 replacements were applied in c70038e (merged to origin/main, PR #13); a final check then led to f8da402 (branch `blog-ai-outages-final`, local): re-timing "gives no evidence of late posting, though it cannot rule it out"; the day-before contrast (−7.9, p 0.060) added; 8.5 log points (about 8%), 2.9–4.2 log points (about 3–4%), hours +2..+4 windows with the inverted interval [−7.5, +10.3] for +1.5; "no detectable gradient"; softened intro; Kreitmeir follow-up called a separate study; GitHub change dated 7 October 2025. Each item below gives the old text, then the replacement as first applied.
 
 1. **Lede.** Old: "developers who use it heavily made about 11% fewer pushes in incident hours than developers who use no AI tools, though checks after the test show this estimate is fragile and that the lost work may be made up later." New: "developers who use it heavily made fewer pushes than developers with no AI marker in their commits: 11.3 log points summed over the incident hour and the next, nearly all of it in the incident hour. Checks after the test show that pushes are about as low before incidents are posted, for reasons we cannot identify, and that the lost work may be made up later."
 2. **Duration.** Old: "lose some or all access to Claude Code for about an hour without warning". New: "lose some or all access to Claude Code without warning, often for about an hour (median 1.4 hours, some much longer)".
 3. **The plan.** Old: "we committed a written plan with a single test." New: "we committed a written plan with one primary test, a family of three group tests adjusted for multiple comparisons, and five further tests."
 4. **Result.** Old: "The test confirmed the 2025 result. During incidents heavy users pushed 11.3 log points less than developers who use no AI tools". New: "The primary test passed. Summed over the incident hour and the next, heavy users pushed 11.3 log points less than developers with no AI marker in their commits". Also add: "The registered catch-up test, which adds the two following hours, gives −8.7 (p = 0.069)."
 5. **Interval.** Old: "The 95% interval is about −18.5 to −4.2. Checks we ran afterwards weaken it: with a day on either side of each incident in the model the drop is −7 to −8 and not significant". New: "The 95% interval is about −18.7 to −3.8. Checks we ran afterwards qualify it: with a day on either side of each incident in the model the drop is −7.3 against hours more than a day away (p = 0.078), but the incident hours are 8.5 lower than the rest of that day (p = 0.03)".
-6. **Pre-dip.** Old: "Where incident texts say when errors began, they were posted a median of 9 minutes later, so posting delays do not explain this dip; whether heavy users' activity is already lower before incidents for other reasons is unsettled." New: "Summed, those three hours are about as low as the incident hours (−11.3). Where incident texts say when errors began, they were posted a median of 9 minutes later. Moving incidents to the earliest related incident on the status page shrinks the dip, but no more than moving random incidents by the same amounts, so late posting does not explain it. Placebo incidents show no such dip but cannot rule one out. We cannot explain it."
+6. **Pre-dip.** Old: "Where incident texts say when errors began, they were posted a median of 9 minutes later, so posting delays do not explain this dip; whether heavy users' activity is already lower before incidents for other reasons is unsettled." New: "Summed, those three hours are about as low as the incident hours (−11.3). Where incident texts say when errors began, they were posted a median of 9 minutes later. Moving incidents to the earliest related incident on the status page shrinks the dip, but no more than moving random incidents by the same amounts, so this check gives no evidence of late posting, though it cannot rule it out. Placebo incidents show no such dip but cannot rule one out. We cannot explain it."
 7. **Placebos.** Old: "neither incidents limited to claude.ai nor outages of GitHub Copilot moved heavy users' pushes". New: "neither incidents limited to claude.ai nor outages of GitHub Copilot moved heavy users' pushes significantly, though both estimates are imprecise".
 8. **Cost.** Delete: "In total the cost is small. An hour fully covered by an incident costs about 67 public Claude-tagged commits, and the incidents we studied cost about 2,727 over four months, or 0.17% of all tagged commits in the sample. The cost falls on the developers who rely on the tool most." We no longer put a total cost on outages: the count assumed no catch-up, which is not supported.
 9. **Comparison group.** Replace "developers who use no AI tools" (several places) with "developers with no AI marker in their commits". Change the Figure 2 legend "Heavy users vs non-AI" to "Heavy users vs unmarked developers". Change "counted as non-AI developers" to "counted as developers with no AI marker".
@@ -139,7 +139,7 @@ The blog is in `~/ext/nyxius-labs/blog/ai-outages/index.html`. It was not edited
 13. **Figure 2.** It shows hours −3..+4 from the earlier model. Suggest replacing it with the −24..+24 figure (`figures/fig_wide_paper.pdf`, data `output/review_event_wide.csv`) and the caption from the paper.
 
 ## Not audited / open
-- The blog corrections above are outward actions, so they were not done here.
+- Blog: applied as recorded above; pushing `blog-ai-outages-final` is left to the coordinator.
 - MINOR, not fixed:
   - shared module-level RNG in `confirm.py`/`robustness.py` (F7);
   - permutation p without the +1 correction (F8; at p 0.009 the corrected value is 0.010);
