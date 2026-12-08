@@ -629,7 +629,7 @@ def main():
     T += [r"\bottomrule\end{tabular}", r"\begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}",
           r"Notes: Outcome: log pushes per member of the group minus the same for developers with no AI marker in their commits, hourly. "
           r"Effect: sum of the incident-hour and next-hour coefficients (hours 0 to 3 for catch-up), log points $\times100$, with date and hour-of-week fixed effects. "
-          r"$p$-values are the registered ones (1{,}000 re-datings, \path{code/confirm.py}). The interval inverts a separate set of 1{,}000 re-datings: it is the set of constant effects, placed in the incident hour, that the permutation test does not reject at 5\% (\path{code/audit_review.py}). "
+          r"$p$-values are the registered ones (1{,}000 re-datings, \path{code/confirm.py}). The interval inverts a separate set of 1{,}000 re-datings: it is the set of constant total effects, spread evenly over the summed hours, that the permutation test does not reject at 5\% (\path{code/audit_review.py}). "
           r"The plan also listed weighting by group size and said it was unnecessary because group sizes are fixed; it was not run.",
           r"\end{minipage}\end{table}"]
     (OUT / "tex/tab_registered.tex").write_text("\n".join(T) + "\n")
