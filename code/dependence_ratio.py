@@ -117,6 +117,26 @@ def main():
     tau_w = float(hh.claude_commits.sum() / hh.commits.sum())
     tau_m = float((hh.claude_commits / hh.commits.clip(lower=1)).mean())
 
+    # Tool share of the registered (frozen) cohort, from its classification window (10 Sep - 8 Oct 2025);
+    # account-level file built by code/build_actor_panel.py (gitignored)
+    ac = pd.read_csv(ROOT / "data/derived/actor_class.csv")
+    hv = ac[ac.group == "claude_heavy"]
+    tau_c = float(hv.tagged.sum() / hv.commits.sum())
+    tau_cu = float((hv.tagged / hv.commits.clip(lower=1)).mean())
+
+    # pi differenced against unmarked developers' commits per member (as rtCTag in audit_round3.py), same re-datings
+    W = {v: g.pivot(index="ts", columns="group", values=v) for v in ["commits", "claude_commits", "members"]}
+    H, C = "claude_heavy", "control"
+    sd_ = pd.DataFrame({"ts": W["commits"].index})
+    sd_["tag"] = (np.log((W["claude_commits"][H] / W["members"][H]).values + 1 / W["members"][H].values)
+                  - np.log((W["commits"][C] / W["members"][C]).values))
+    _, bad = F.drop_bad_hours(F.hourly_series(keep_bad=True))
+    sd_ = sd_[~sd_.ts.isin(bad)]
+    sd_ = sd_[np.isfinite(sd_.tag)].reset_index(drop=True)
+    sd_["date"] = sd_.ts.dt.strftime("%Y-%m-%d"); sd_["how"] = sd_.ts.dt.day_of_week * 24 + sd_.ts.dt.hour
+    (pid,), Dd = paired_draws(sd_, ["tag"], inc, NDRAW, np.random.default_rng(SEED + 2))
+    dpid = Dd[:, 0]
+
     conf = pd.read_csv(OUT / "perm_draws_confirm.csv")
     b, db = float(conf.actual.iloc[0]), conf.draw.values[:NDRAW]   # 1000 registered draws; truncated only in test runs
     pd.DataFrame({"pi_draw": dpi, "rho2025_draw": drho25, "conf_draw": db}).to_csv(OUT / "dependence_draws.csv", index=False)
@@ -129,15 +149,23 @@ def main():
          f"- pi (2025 heavy users' tagged commits per member, hours 0+1): {pi:.2f} log points; this run's permutation p = {p_pi:.3f}; placebo SD {s_pi:.2f}",
          f"- rho 2025 (heavy users' push gap, hours 0+1): {rho25:.2f}; p = {p_rho:.3f}; placebo SD {s_rho:.2f}; corr(rho*, pi*) = {np.corrcoef(dpi, drho25)[0,1]:.2f}",
          f"- b 2025-26 (registered estimate): {b:.2f}; placebo SD {s_b:.2f}",
-         f"- tau by count {tau_w:.4f}; mean of hourly shares {tau_m:.4f}", ""]
+         f"- tau by count {tau_w:.4f}; mean of hourly shares {tau_m:.4f}",
+         f"- registered cohort (classification window): tau by count {tau_c:.4f}; mean of per-user shares {tau_cu:.4f} "
+         "(the per-user mean does not match the outcome, which is log mean pushes per member)",
+         f"- pi differenced against unmarked developers' commits: {pid:.2f}; p = {np.mean(np.abs(dpid) >= abs(pid)):.3f}", ""]
     M = {}
-    rows = [("Main: 2025-26 loss, tau by count", "Main", b, db, tau_w, s_b, False),
-            ("Main: 2025-26 loss, tau mean of hourly shares", "MainM", b, db, tau_m, s_b, False),
-            ("2025 only: 2025 loss, tau by count", "Early", rho25, drho25, tau_w, s_rho, True),
-            ("2025 only: 2025 loss, tau mean of hourly shares", "EarlyM", rho25, drho25, tau_m, s_rho, True)]
+    rows = [("Main: 2025-26 loss, tau by count", "Main", b, db, tau_w, s_b, False, pi, dpi),
+            ("Main: 2025-26 loss, tau mean of hourly shares", "MainM", b, db, tau_m, s_b, False, pi, dpi),
+            ("2025 only: 2025 loss, tau by count", "Early", rho25, drho25, tau_w, s_rho, True, pi, dpi),
+            ("2025 only: 2025 loss, tau mean of hourly shares", "EarlyM", rho25, drho25, tau_m, s_rho, True, pi, dpi),
+            ("Main loss, tau of the registered cohort by count", "Coh", b, db, tau_c, s_b, False, pi, dpi),
+            ("Main loss, tau of the registered cohort, mean of per-user shares", "CohU", b, db, tau_cu, s_b, False, pi, dpi),
+            ("Main loss, tau by count, pi differenced against unmarked", "Diff", b, db, tau_w, s_b, False, pid, dpid)]
     L += ["| Version | Benchmark tau*pi | Ratio R | Delta-method 95% | Fieller 95% | Permutation inversion 95% | p(R=1) |",
           "|---|---|---|---|---|---|---|"]
-    for lab, key, a, da, tau, sa, paired in rows:
+    s_pi0 = s_pi
+    for lab, key, a, da, tau, sa, paired, pi, dpi in rows:
+        s_pi = dpi.std(ddof=1)
         bench = tau * pi
         R = a / bench
         sb = tau * s_pi
@@ -160,6 +188,7 @@ def main():
                   f"dr{key}Bounded": "yes" if khi < GRID.max() - 0.01 else "no"})
         if khi < GRID.max() - 0.01:
             M[f"dr{key}PHi"] = f"{khi:.1f}"
+    pi, dpi, s_pi = rows[0][7], rows[0][8], s_pi0
     # Draw sensitivity of the main by-count test of R = 1: new 2025 re-datings with other seeds (registered draws fixed)
     sens = []
     for sd in (11, 22, 33):
@@ -169,7 +198,8 @@ def main():
     L += ["", "Draw sensitivity, main version by count, p(R=1) with 2025 re-datings from other seeds: " +
           ", ".join(f"seed {sd}: {p:.3f}" for sd, p in sens)]
     M.update(drSensLo=f"{min(p for _, p in sens):.3f}", drSensHi=f"{max(p for _, p in sens):.3f}")
-    M.update(drPi=f"{pi:.1f}", drPiP=f"{p_pi:.3f}", drTauW=f"{tau_w:.2f}", drTauM=f"{tau_m:.2f}")
+    M.update(drPi=f"{pi:.1f}", drPiP=f"{p_pi:.3f}", drTauW=f"{tau_w:.2f}", drTauM=f"{tau_m:.2f}",
+             drTauC=f"{tau_c:.2f}", drTauCU=f"{tau_cu:.2f}", drPiD=f"{pid:.1f}")
     L += ["", "R = 1 is the replacement benchmark (only the AI's share is lost). p(R=1) tests b - tau*pi = 0 against the "
           "placebo draws of the same combination. Inversion grid: R0 from -20 to 60 in steps of 0.01.", ""]
     (OUT / "results_dependence.md").write_text("\n".join(L) + "\n")
