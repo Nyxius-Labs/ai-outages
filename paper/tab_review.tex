@@ -1,35 +1,47 @@
-\begin{table}[t]\centering\small
+\begin{table}[p]\centering\footnotesize
 \caption{Checks of the registered result asked for by an outside review}\label{tab:review}
 \begin{tabular}{lrrrc}\toprule
  & Incidents & Effect & Perm.\ $p$ & 95\% interval\\\midrule
 \multicolumn{5}{l}{\emph{A. Three hours before the posted start (exposure model, hours $-3$ to $+4$)}}\\
 Posted start, as registered & 88 & $\rvTBasePre$ & $\rvTBasePreP$ & $[\rvTBasePreLo, \rvTBasePreHi]$ \\
-Start moved to earliest linked incident or stated onset & 88 & $\rvTRtPre$ & $\rvTRtPreP$ & $[\rvTRtPreLo, \rvTRtPreHi]$ \\
+Start moved to earliest linked incident or onset & 88 & $\rvTRtPre$ & $\rvTRtPreP$ & $[\rvTRtPreLo, \rvTRtPreHi]$ \\
+\quad as many random incidents, same moves (mean of 200) & 88 & $\rvRandPreMean$ & & \\
 Drop incidents within 48 h of a model launch & \rvRelKeep & $\rvTRelPre$ & $\rvTRelPreP$ & $[\rvTRelPreLo, \rvTRelPreHi]$ \\
 Drop 20 October 2025 (AWS us-east-1 outage) & 88 & $\rvTAwsPre$ & $\rvTAwsPreP$ & $[\rvTAwsPreLo, \rvTAwsPreHi]$ \\
 claude.ai-only incidents (placebo) & \rvAppN & $\rvTAppPre$ & $\rvTAppPreP$ & $[\rvTAppPreLo, \rvTAppPreHi]$ \\
 GitHub Copilot incidents (placebo) & \rvCopN & $\rvTCopPre$ & $\rvTCopPreP$ & $[\rvTCopPreLo, \rvTCopPreHi]$ \\
 \multicolumn{5}{l}{\emph{B. Registered statistic (incident hour and next) with these incident sets}}\\
-Start moved to earliest linked incident or stated onset & 88 & $\rvTRtReg$ & $\rvTRtRegP$ & $[\rvTRtRegLo, \rvTRtRegHi]$ \\
+Start moved to earliest linked incident or onset & 88 & $\rvTRtReg$ & $\rvTRtRegP$ & $[\rvTRtRegLo, \rvTRtRegHi]$ \\
 Drop incidents within 48 h of a model launch & \rvRelKeep & $\rvTRelReg$ & $\rvTRelRegP$ & $[\rvTRelRegLo, \rvTRelRegHi]$ \\
 Drop 20 October 2025 (AWS us-east-1 outage) & 88 & $\rvTAwsReg$ & $\rvTAwsRegP$ & $[\rvTAwsRegLo, \rvTAwsRegHi]$ \\
-claude.ai-only placebo without six model-wide incidents & \rvAppFiveN & $\rvTAppFiveReg$ & $\rvTAppFiveRegP$ & $[\rvTAppFiveRegLo, \rvTAppFiveRegHi]$ \\
+claude.ai-only placebo, six model-wide removed & \rvAppFiveN & $\rvTAppFiveReg$ & $\rvTAppFiveRegP$ & $[\rvTAppFiveRegLo, \rvTAppFiveRegHi]$ \\
 \multicolumn{5}{l}{\emph{C. Registered model with hours $-24$ to $+24$ (Figure~\ref{fig:wide})}}\\
 Hours $-3$ to $-1$ & 88 & $\rvWPreThree$ & $\rvWPreThreeP$ & $[\rvWPreThreeLo, \rvWPreThreeHi]$ \\
 Incident hour and next & 88 & $\rvWMain$ & $\rvWMainP$ & $[\rvWMainLo, \rvWMainHi]$ \\
 Hours $+2$ to $+24$ (catch-up) & 88 & $\rvWPost$ & $\rvWPostP$ & $[\rvWPostLo, \rvWPostHi]$ \\
+Hours 0, $+1$ minus $2\times$ mean of hours $|k|\ge4$ & 88 & $\rvWCWin$ & $\rvWCWinP$ & $[\rvWCWinLo, \rvWCWinHi]$ \\
+Hours 0, $+1$ minus $2\times$ mean of hours $-24$ to $-1$ & 88 & $\rvWCPre$ & $\rvWCPreP$ & $[\rvWCPreLo, \rvWCPreHi]$ \\
 \multicolumn{5}{l}{\emph{D. Who drops (registered statistic)}}\\
 Heavy minus light users, tested directly & 88 & $\rvHHL$ & $\rvHHLP$ & $[\rvHHLLo, \rvHHLHi]$ \\
-Heavy, lowest third by tagged commits (40--\rvTierCutA) & 88 & $\rvHTierA$ & $\rvHTierAP$ & $[\rvHTierALo, \rvHTierAHi]$ \\
+Heavy, lowest third by tagged commits & 88 & $\rvHTierA$ & $\rvHTierAP$ & $[\rvHTierALo, \rvHTierAHi]$ \\
 Heavy, middle third & 88 & $\rvHTierB$ & $\rvHTierBP$ & $[\rvHTierBLo, \rvHTierBHi]$ \\
-Heavy, top third (more than \rvTierCutB) & 88 & $\rvHTierC$ & $\rvHTierCP$ & $[\rvHTierCLo, \rvHTierCHi]$ \\
+Heavy, top third by tagged commits & 88 & $\rvHTierC$ & $\rvHTierCP$ & $[\rvHTierCLo, \rvHTierCHi]$ \\
 Top third minus lowest third & 88 & $\rvHTierDiff$ & $\rvHTierDiffP$ & $[\rvHTierDiffLo, \rvHTierDiffHi]$ \\
+Heavy, lowest third by tagged share ($\le$\rvShareCutA) & 88 & $\rvHShareA$ & $\rvHShareAP$ & $[\rvHShareALo, \rvHShareAHi]$ \\
+Heavy, top third by tagged share ($>$\rvShareCutB) & 88 & $\rvHShareC$ & $\rvHShareCP$ & $[\rvHShareCLo, \rvHShareCHi]$ \\
+Top third minus lowest third by tagged share & 88 & $\rvHShareDiff$ & $\rvHShareDiffP$ & $[\rvHShareDiffLo, \rvHShareDiffHi]$ \\
+Light users with 1--9 tagged commits & 88 & $\rvHLightA$ & $\rvHLightAP$ & $[\rvHLightALo, \rvHLightAHi]$ \\
+Light users with 10--39 tagged commits & 88 & $\rvHLightB$ & $\rvHLightBP$ & $[\rvHLightBLo, \rvHLightBHi]$ \\
 Pushes in the developer's own working hours & 88 & $\rvHOwnIn$ & $\rvHOwnInP$ & $[\rvHOwnInLo, \rvHOwnInHi]$ \\
 Pushes in other hours & 88 & $\rvHOwnOut$ & $\rvHOwnOutP$ & $[\rvHOwnOutLo, \rvHOwnOutHi]$ \\
 Own hours minus other hours & 88 & $\rvHOwnDiff$ & $\rvHOwnDiffP$ & $[\rvHOwnDiffLo, \rvHOwnDiffHi]$ \\
-Without \rvAutoN{} accounts flagged as possibly automated & 88 & $\rvHNoAuto$ & $\rvHNoAutoP$ & $[\rvHNoAutoLo, \rvHNoAutoHi]$ \\
+Without \rvAutoN{} possibly automated accounts & 88 & $\rvHNoAuto$ & $\rvHNoAutoP$ & $[\rvHNoAutoLo, \rvHNoAutoHi]$ \\
 The \rvAutoN{} flagged accounts only & 88 & $\rvHAuto$ & $\rvHAutoP$ & $[\rvHAutoLo, \rvHAutoHi]$ \\
+\quad criterion: active in $\ge30\%$ of hours & 88 & $\rvHAutoActive$ & $\rvHAutoActiveP$ & $[\rvHAutoActiveLo, \rvHAutoActiveHi]$ \\
+\quad criterion: $\ge10\%$ of pushes in quietest 6 hours & 88 & $\rvHAutoQuiet$ & $\rvHAutoQuietP$ & $[\rvHAutoQuietLo, \rvHAutoQuietHi]$ \\
+\quad criterion: $\ge50$ pushes in an hour & 88 & $\rvHAutoBurst$ & $\rvHAutoBurstP$ & $[\rvHAutoBurstLo, \rvHAutoBurstHi]$ \\
+\quad looser rule (\rvLooseN{} accounts flagged) & 88 & $\rvHAutoLoose$ & $\rvHAutoLooseP$ & $[\rvHAutoLooseLo, \rvHAutoLooseHi]$ \\
 \bottomrule\end{tabular}
 \begin{minipage}{.95\linewidth}\footnotesize\vspace{3pt}
-Notes: Heavy users' gap in pushes relative to developers with no AI marker in their commits, October 2025 to August 2026, log points $\times100$, unless stated. All rows were run after the registered result was known (\path{code/audit_review.py}). $p$-values: registered re-dating scheme, 1{,}000 draws, own seeds. Intervals: inverted permutation test, assuming a constant additive effect placed in the first summed hour. Panel A sums the three hours before the posted start in a model with hours $-3$ to $+4$; panel B uses the registered model. A linked incident is any Claude incident, of any severity or component, that is open at the start or ended at most an hour before it and began at most six hours before the posted start. Model launch dates are from Anthropic's release notes (\path{data/releases/anthropic_releases.csv}). Own working hours are the UTC hours of the day that held at least 1/24 of the developer's pushes in the classification window. Flagged accounts pushed in at least 30\% of the 672 classification hours, or made at least 10\% of their pushes in their quietest six consecutive hours of the day, or pushed at least 50 times in one hour.
+Notes: Heavy users' gap in pushes relative to developers with no AI marker in their commits, October 2025 to August 2026, log points $\times100$, unless stated. All rows were run after the registered result was known (\path{code/audit_review.py}). $p$-values: registered re-dating scheme, 1{,}000 draws, own seeds. Intervals: inverted permutation test, assuming a constant additive total effect spread evenly over the summed hours (for a contrast, over the hours with positive weight). Panel A sums the three hours before the posted start in a model with hours $-3$ to $+4$; panel B uses the registered model. A linked incident is any Claude incident, of any severity or component, that is open at the start or ended at most an hour before it and began at most six hours before the posted start. Model launch dates are from Anthropic's release notes (\path{data/releases/anthropic_releases.csv}). Own working hours are the UTC hours of the day that held at least 1/24 of the developer's pushes in the classification window. The rows marked ``criterion'' drop accounts meeting that criterion alone. Flagged accounts pushed in at least 30\% of the 672 classification hours, or made at least 10\% of their pushes in their quietest six consecutive hours of the day, or pushed at least 50 times in one hour; the looser rule uses 20\%, 5\% and 30. The random re-timing row moves as many randomly chosen incidents as the linked-incident rule moves, by a random permutation of the same amounts.
 \end{minipage}\end{table}

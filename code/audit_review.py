@@ -3,8 +3,8 @@
 Confirmation sample (frozen cohorts, 15 Oct 2025 - 15 Aug 2026) unless stated. Effects are sums of coefficients,
 log points x100. Every row has a permutation p (registered re-dating scheme: each incident moved to the same weekday
 and hour of a random other week; incidents landing outside the window dropped; 1,000 draws, own seeds) and a 95%
-interval from inverting that test: the set of constant additive effects theta, placed in the first hour of the
-summed hours, that the test does not reject at 5% (y - theta * D_k0 re-tested with the same draws). The interval
+interval from inverting that test: the set of constant additive total effects theta, spread evenly over the summed
+hours, that the test does not reject at 5% (y - theta * mean_k D_k re-tested with the same draws). The interval
 assumes a constant effect and exchangeable re-dated incidents; it does not fix the over-dispersion found when
 incidents are moved by hours (audit_round3.py).
 
@@ -17,8 +17,9 @@ Sections
  4. Permutation intervals for the post-hoc rows reported in the paper and abstract.
  5. Who drops: heavy vs light directly, intensity tiers, own working hours, flagged automated accounts, cohort drift.
  6. Bookkeeping: lag-0 and lag-1 split, percent conversions, the two +3.1 estimates, the 330 hour shifts.
+ 7. Inverted intervals for the remaining rows of the paper's Table audit; start times of incidents by time of day.
 Writes output/results_review.md, output/review_event_wide.csv, output/tex/numbers_review.tex,
-output/tex/tab_registered.tex, output/tex/tab_review.tex.
+output/tex/tab_registered.tex (paper/tab_review.tex is written by hand from the macros).
 """
 import os
 os.environ["AO_START"], os.environ["AO_END"] = "2025-10-15", "2026-08-16"
@@ -80,12 +81,23 @@ def _chunk(args):
     return [model.coefs(A.redate(sub, model.df.ts, rng), Y) for _ in range(n)]
 
 
+def weights(model, pk):
+    """A pick is a tuple of lags (their coefficients are summed) or a dict {lag: weight} (a contrast)."""
+    w = np.zeros(len(model.lags))
+    for k, v in (pk.items() if isinstance(pk, dict) else ((k, 1.0) for k in pk)):
+        w[model.lags.index(k)] = v
+    return w
+
+
 def run(model, sub, picks, seed, n=NDRAW):
-    """For each pick (tuple of lags): estimate, permutation p, inverted 95% interval, placebo 2.5/97.5 range.
-    The inversion column for a pick is the regressor of its first lag (actual incidents), FE-residualized."""
+    """For each pick: estimate, permutation p, inverted 95% interval, placebo 2.5/97.5 range.
+    Inversion: under the null, a constant total effect theta is spread evenly over the hours with positive weight
+    (the summed hours), i.e. y - theta * mean_k D_k is re-tested with the same draws."""
     cols = [model.y]
-    for pk in picks.values():
-        cols.append(model.R(model.raw(sub, (pk[0],))[:, 0]))
+    W = [weights(model, pk) for pk in picks.values()]
+    for w_ in W:
+        ks = [model.lags[i] for i in np.flatnonzero(w_ > 0)]
+        cols.append(model.R(model.raw(sub, tuple(ks)).mean(axis=1)))
     Y = np.column_stack(cols)
     act = model.coefs(sub, Y)                                   # nlags x ncols
     sizes = [n // NCHUNK + (i < n % NCHUNK) for i in range(NCHUNK)]
@@ -93,17 +105,17 @@ def run(model, sub, picks, seed, n=NDRAW):
         parts = list(ex.map(_chunk, [(model, sub, Y, [int(seed), i], s) for i, s in enumerate(sizes)]))
     draws = np.array([b for part in parts for b in part])      # n x nlags x ncols
     res = {}
-    for j, (lab, pk) in enumerate(picks.items()):
-        ix = [model.lags.index(k) for k in pk]
-        a_y, d_y = act[ix, 0].sum(), draws[:, ix, 0].sum(axis=1)
-        a_x, d_x = act[ix, j + 1].sum(), draws[:, ix, j + 1].sum(axis=1)
+    for j, (lab, w_) in enumerate(zip(picks, W)):
+        a_y, d_y = w_ @ act[:, 0], draws[:, :, 0] @ w_
+        a_x, d_x = w_ @ act[:, j + 1], draws[:, :, j + 1] @ w_
         res[lab] = dict(e=a_y, p=float(np.mean(np.abs(d_y) >= abs(a_y))), ci=invert(a_y, d_y, a_x, d_x),
                         band=tuple(np.percentile(d_y, [2.5, 97.5])), draws=d_y)
     return res
 
 
 def invert(a_y, d_y, a_x, d_x, step=0.001):
-    grid = np.arange(a_y - 1.5, a_y + 1.5 + step, step)
+    """Grid on multiples of `step`, so that zero is always a grid point."""
+    grid = np.round(np.arange(np.floor((a_y - 1.5) / step), np.ceil((a_y + 1.5) / step) + 1) * step, 6)
     acc = np.array([np.mean(np.abs(d_y - g * d_x) >= abs(a_y - g * a_x)) > 0.05 for g in grid])
     if not acc.any():
         return (np.nan, np.nan)
@@ -241,7 +253,7 @@ def near_release(sub, kinds):
 def main():
     L = ["# Outside-review checks (2026-12-07; section 1 is the registered plan, everything else is post hoc)", "",
          f"Effects: sums of coefficients, log points x100. Permutation: registered re-dating, {NDRAW} draws, seeds "
-         f"{SEED}+k. Intervals: inverted permutation test (constant additive effect in the first summed hour).", ""]
+         f"{SEED}+k. Intervals: inverted permutation test (constant additive effect spread evenly over the summed hours).", ""]
     w = conf_panel()
     inc = F.incidents()
     sub = P.treated(inc)
@@ -267,9 +279,7 @@ def main():
         r = run(m, s_, {"s": lags}, nxt())["s"]
         reg[key] = (lab, r, len(s_))
         put("R" + key, r)
-    hp = holm(np.array([reg[x][1]["p"] for x in ("All", "Light", "Other")]))
-    for x, h in zip(("All", "Light", "Other"), hp):
-        M[f"rvR{x}Holm"] = f"{h:.3f}"
+    # Holm p-values are the registered ones (results_confirmation.md); this run's own p are not adjusted
     regtxt = (OUT / "results_confirmation.md").read_text()
 
     def regp(label):
@@ -350,14 +360,17 @@ def main():
     KS = tuple(range(-24, 25))
     picks = {f"k{x}": (x,) for x in KS}
     picks.update({"pre24": tuple(range(-24, 0)), "pre3": (-3, -2, -1), "s": (0, 1), "post": tuple(range(2, 25))})
+    far = [x for x in KS if abs(x) >= 4]
+    picks["cwin"] = {0: 1.0, 1: 1.0, **{x: -2.0 / len(far) for x in far}}           # hours 0,+1 vs the rest of the day
+    picks["cpre"] = {0: 1.0, 1: 1.0, **{x: -2.0 / 24 for x in range(-24, 0)}}        # hours 0,+1 vs the day before
     r = run(XModel(w, "gap", KS), sub, picks, nxt())
     pd.DataFrame({"rel_hour": KS, "effect_pct": [100 * r[f"k{x}"]["e"] for x in KS],
                   "placebo_lo_pct": [100 * r[f"k{x}"]["band"][0] for x in KS],
                   "placebo_hi_pct": [100 * r[f"k{x}"]["band"][1] for x in KS],
                   "ci_lo_pct": [100 * r[f"k{x}"]["ci"][0] for x in KS],
                   "ci_hi_pct": [100 * r[f"k{x}"]["ci"][1] for x in KS]}).round(3).to_csv(OUT / "review_event_wide.csv", index=False)
-    for x in ("pre24", "pre3", "s", "post"):
-        put("W" + {"pre24": "PreAll", "pre3": "PreThree", "s": "Main", "post": "Post"}[x], r[x])
+    for x in ("pre24", "pre3", "s", "post", "cwin", "cpre"):
+        put("W" + {"pre24": "PreAll", "pre3": "PreThree", "s": "Main", "post": "Post", "cwin": "CWin", "cpre": "CPre"}[x], r[x])
     outside = [x for x in KS if not (r[f"k{x}"]["band"][0] <= r[f"k{x}"]["e"] <= r[f"k{x}"]["band"][1])]
     pre_out = [x for x in outside if x < 0]
     maxpre = max(abs(r[f"k{x}"]["e"]) for x in KS if x < 0)
@@ -366,7 +379,8 @@ def main():
              rvWBound=f"{200*maxpre:.1f}")
     L += ["## 3. Registered model with hours -24..+24 (main figure; output/review_event_wide.csv)", "",
           "| Sum | Effect | p | 95% CI |", "|---|---|---|---|"]
-    for x, nm in [("pre24", "hours -24..-1"), ("pre3", "hours -3..-1"), ("s", "hours 0..+1"), ("post", "hours +2..+24")]:
+    for x, nm in [("pre24", "hours -24..-1"), ("pre3", "hours -3..-1"), ("s", "hours 0..+1"), ("post", "hours +2..+24"),
+                  ("cwin", "hours 0..+1 minus 2 x mean of hours with |k| >= 4"), ("cpre", "hours 0..+1 minus 2 x mean of hours -24..-1")]:
         L.append(f"| {nm} | {f1(r[x]['e'])} | {r[x]['p']:.3f} | {fci(r[x]['ci'])} |")
     L += ["", f"Coefficients outside their own placebo 2.5-97.5 range: {len(outside)} of {len(KS)} (expected about "
           f"{0.05*len(KS):.1f}); hours {outside}. Hour 0: {f1(r['k0']['e'])}, hour +1: {f1(r['k1']['e'])}.",
@@ -497,6 +511,102 @@ def main():
           f"The two +3.1 estimates are different numbers: other-AI users {100*oth:+.3f}, claude.ai-only incidents "
           f"{100*ap:+.3f}; their placebo ranges and p-values also differ (results_confirmation.md).",
           "The 330 hour shifts in audit_round3.py are every shift k with 4 <= |k| <= 168 hours: 165 earlier + 165 later.", ""]
+
+    # ---------------------------------------------------------------- 7. intervals for the rest of Table audit
+    # (added after the claims check; own seed block so the draws of sections 1-6 are unchanged)
+    k7 = iter(range(500, 1000))
+    nx7 = lambda: SEED + next(k7)
+    L += ["## 7. Inverted permutation intervals for the remaining rows of the paper's Table audit", "",
+          "| Row | Effect | p | 95% CI |", "|---|---|---|---|"]
+
+    def row7(key, lab, model, s_, picks):
+        rr = run(model, s_, picks, nx7())
+        for pk_lab, r_ in rr.items():
+            put("X" + key + pk_lab, r_)
+            L.append(f"| {lab}: {pk_lab} | {f1(r_['e'])} | {r_['p']:.3f} | {fci(r_['ci'])} |")
+    cap1 = sub.copy(); cap1["end"] = np.minimum(cap1.end, cap1.start + H1)
+    row7("CapOne", "Exposure -3..+4, incidents capped at 1 h", XModel(w, "gap", EV), cap1, {"Pre": (-3, -2, -1), "Main": (0, 1)})
+    row7("On", "One marker per incident, hours -6..+24", XModel(w, "gap", tuple(range(-6, 25)), onset=True), sub,
+         {"Pre": (-3, -2, -1), "Main": (0, 1), "Post": tuple(range(2, 25))})
+    row7("Long", "Exposure, hours -3..+24", XModel(w, "gap", tuple(range(-3, 25))), sub, {"Main": (0, 1), "Post": tuple(range(2, 25))})
+    jul = pd.Timestamp("2026-08-01", tz="UTC")
+    row7("Jul", "Window ends 31 July 2026", XModel(w[w.ts < jul], "gap", (0, 1)), sub[sub.end < jul], {"S": (0, 1)})
+    row7("Short", "Drop incidents longer than 6 h", XModel(w, "gap", (0, 1)), sub[sub.hours <= 6], {"S": (0, 1)})
+    cap3 = sub.copy(); cap3["end"] = np.minimum(cap3.end, cap3.start + 3 * H1)
+    row7("CapThree", "Incidents capped at 3 h", XModel(w, "gap", (0, 1)), cap3, {"S": (0, 1)})
+    wm = w.copy(); wm["howm"] = wm.how.astype(str) + "_" + wm.ts.dt.strftime("%Y-%m")
+    row7("HowMonth", "Hour-of-week x month fixed effects", XModel(wm, "gap", (0, 1), fe=("date", "howm")), sub, {"S": (0, 1)})
+    for key, lab, a_, b_ in [("PerA", "Oct 2025 - Feb 2026", "2025-10-01", "2026-03-01"), ("PerB", "Mar - May 2026", "2026-03-01", "2026-06-01")]:
+        lo_, hi_ = pd.Timestamp(a_, tz="UTC"), pd.Timestamp(b_, tz="UTC")
+        ww = w[(w.ts >= lo_) & (w.ts < hi_)]
+        row7(key, lab, XModel(ww, "gap", (0, 1)), sub[(sub.start >= lo_) & (sub.end < hi_)], {"S": (0, 1)})
+    # time of day of incidents: share starting in each 6-hour UTC block, treated vs placebo incidents
+    blk = lambda d: (d.start.dt.hour // 6).value_counts(normalize=True).reindex(range(4)).fillna(0)
+    tod = pd.DataFrame({"treated": blk(sub), "claude.ai-only": blk(app), "Copilot": blk(cop)})
+    tod.index = ["00-05 UTC", "06-11 UTC", "12-17 UTC", "18-23 UTC"]
+    L += ["", "Start times of incidents by 6-hour UTC block (share of incidents)", "", tod.map(lambda x: f"{100*x:.0f}%").to_string(), ""]
+    M.update({f"rvTod{n}{c}": f"{100*tod.iloc[i][col]:.0f}" for i, n in enumerate(["A", "B", "C", "D"])
+              for c, col in [("Tr", "treated"), ("App", "claude.ai-only"), ("Cop", "Copilot")]})
+
+    # ---------------------------------------------------------------- 8. checks asked for by the round-5 skeptic
+    k8 = iter(range(1000, 1500))
+    nx8 = lambda: SEED + next(k8)
+    L += ["## 8. Further checks (round 5)", ""]
+    # 8a. Random re-timing benchmark: move as many randomly chosen treated incidents earlier by the same amounts
+    moves = ((sub.start - rt1.start) / H1)[rt1.start < sub.start].values
+    mev, m01 = XModel(w, "gap", EV), XModel(w, "gap", (0, 1))
+    ix_pre = [EV.index(x) for x in (-3, -2, -1)]
+    def pt(model, s_, ix):
+        return float(model.coefs(s_, model.y[:, None])[ix, 0].sum())
+    rule_pre, rule_reg = pt(mev, rt1, ix_pre), pt(m01, rt1, [0, 1])
+    rng8 = np.random.default_rng(SEED + 999)
+    bp, br = [], []
+    for _ in range(200):
+        s_ = sub.copy()
+        idx = rng8.choice(len(s_), len(moves), replace=False)
+        shift = np.zeros(len(s_))
+        shift[idx] = rng8.permutation(moves)
+        s_["start"] = s_.start - pd.to_timedelta(np.round(shift * 3600e6).astype(np.int64), unit="us")
+        bp.append(pt(mev, s_, ix_pre)); br.append(pt(m01, s_, [0, 1]))
+    bp, br = np.array(bp), np.array(br)
+    share = float(np.mean(np.abs(bp) < abs(rule_pre)))
+    M.update(rvRandPreMean=f"{100*bp.mean():.1f}", rvRandPreSD=f"{100*bp.std():.1f}", rvRandRegMean=f"{100*br.mean():.1f}",
+             rvRandRegSD=f"{100*br.std():.1f}", rvRandShare=f"{100*share:.0f}")
+    L += [f"Random re-timing benchmark (200 draws): {len(moves)} randomly chosen treated incidents moved earlier by the same "
+          f"amounts. Hours -3..-1: rule {f1(rule_pre)}, random mean {f1(bp.mean())} (sd {100*bp.std():.1f}); "
+          f"registered statistic: rule {f1(rule_reg)}, random mean {f1(br.mean())} (sd {100*br.std():.1f}). "
+          f"{100*share:.0f}% of random re-timings shrink the dip more than the rule.", ""]
+    # 8b. Heavy users by tagged share; light users by tagged commits; automated-account criteria one at a time
+    tshare = hv.tagged / hv.commits.clip(lower=1)
+    s1, s2 = np.percentile(tshare, [100 / 3, 200 / 3])
+    groups8 = {"ShareA": tshare <= s1, "ShareC": tshare > s2,
+               "LightA": pd.Series(lt.tagged.values <= 9, index=lt.index), "LightB": pd.Series(lt.tagged.values >= 10, index=lt.index),
+               "AutoActive": ~pd.Series(hv.active_hours.values / 672 >= 0.30, index=hv.index),
+               "AutoQuiet": ~pd.Series(quiet6 >= 0.10, index=hv.index),
+               "AutoBurst": ~pd.Series(hv.max_pushes_hour.values >= 50, index=hv.index),
+               "AutoLoose": ~pd.Series((hv.active_hours.values / 672 >= 0.20) | (quiet6 >= 0.05) | (hv.max_pushes_hour.values >= 30), index=hv.index)}
+    n8 = {}
+    for nm, mem in groups8.items():
+        n8[nm] = subgroup_gap(w, pu, mem, f"gap_{nm}")[0]
+    w["share_diff"] = w.gap_ShareC - w.gap_ShareA
+    auto_share = pu_h[pu_h.actor.isin(auto[auto].index)].pushes.sum() / pu_h.pushes.sum()
+    M.update(rvShareCutA=f"{s1:.2f}", rvShareCutB=f"{s2:.2f}", rvAutoPushShare=f"{100*auto_share:.0f}",
+             rvLooseN=str(int((~groups8["AutoLoose"]).sum())))
+    L += [f"Tagged-share thirds of heavy users: <= {s1:.2f}, > {s2:.2f}. Flagged accounts make {100*auto_share:.0f}% of heavy "
+          f"users' outcome-window pushes. Looser flag (>= 20% of hours, >= 5% in quietest six hours, or >= 30 pushes in an hour): "
+          f"{int((~groups8['AutoLoose']).sum())} accounts.", "", "| Outcome | Accounts | Effect | p | 95% CI |", "|---|---|---|---|---|"]
+    for key, col, lab in [("ShareA", "gap_ShareA", "Heavy, lowest third by tagged share"), ("ShareC", "gap_ShareC", "Heavy, top third by tagged share"),
+                          ("ShareDiff", "share_diff", "Top minus lowest third by tagged share"),
+                          ("LightA", "gap_LightA", "Light, 1-9 tagged"), ("LightB", "gap_LightB", "Light, 10-39 tagged"),
+                          ("AutoActive", "gap_AutoActive", "Heavy without accounts active in >= 30% of hours"),
+                          ("AutoQuiet", "gap_AutoQuiet", "Heavy without accounts with >= 10% of pushes in quietest six hours"),
+                          ("AutoBurst", "gap_AutoBurst", "Heavy without accounts with >= 50 pushes in an hour"),
+                          ("AutoLoose", "gap_AutoLoose", "Heavy without accounts flagged by the looser rule")]:
+        d_ = w[np.isfinite(w[col])].reset_index(drop=True)
+        rr = run(XModel(d_, col, (0, 1)), sub, std, nx8())["s"]
+        put("H" + key, rr)
+        L.append(f"| {lab} | {n8.get(key, '')} | {f1(rr['e'])} | {rr['p']:.3f} | {fci(rr['ci'])} |")
+    L.append("")
 
     # ---------------------------------------------------------------- tables for the paper
     T = [r"\begin{table}[t]\centering\small", r"\caption{Every test in the registered plan, October 2025 to August 2026}\label{tab:registered}",
