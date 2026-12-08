@@ -74,10 +74,10 @@ G = [("All Claude users", "Claude users: tagged commits per member", "Claude use
      ("Light users (1--9 tagged/week)", "Light Claude users: tagged commits per member", "Light Claude users' pushes vs non-AI devs", None, None)]
 body = []
 for name, fs_, rf_, wfs, wrf in G:
-    for kind, l1, lw in [("Tagged commits per member ($\\pi$)", fs_, wfs), ("Pushes, relative to non-AI ($\\rho$)", rf_, wrf)]:
+    for kind, l1, lw in [("Tagged commits per member ($\\pi$)", fs_, wfs), ("Pushes, relative to unmarked ($\\rho$)", rf_, wrf)]:
         body.append(f"{name if kind.startswith('Tagged') else ''} & {kind} & {cellp(l1, 'results_permutation.md')} & "
                     f"{cellp(l1, 'results_permutation_ext.md')} & {cellp(lw, 'results_permutation_ext.md') if lw else '& '} \\\\")
-body.append(f"Other-AI users (placebo) & Pushes, relative to non-AI & {cellp('Other-AI users', 'results_permutation.md')} & "
+body.append(f"Other-AI users (placebo) & Pushes, relative to unmarked & {cellp('Other-AI users', 'results_permutation.md')} & "
             f"{cellp('Other-AI users', 'results_permutation_ext.md')} & & \\\\")
 tab_g = r"""\begin{table}[t]\centering\small
 \caption{Developer output during incidents}\label{tab:groups}
@@ -87,7 +87,7 @@ Group & Outcome & effect & $p$ & effect & $p$ & effect & $p$\\\midrule
 """ + "\n".join(body) + r"""
 \bottomrule\end{tabular}}
 \begin{minipage}{.97\linewidth}\footnotesize\vspace{3pt}
-Notes: Effects are the sum of coefficients at lags 0 and 1 on pooled exposure to major/critical incidents touching the API or Claude Code, in log points; permutation $p$-values from 1{,}000 re-datings. Groups are formed from each developer's previous 168 hours. $\pi$: $\log$ of (Claude-tagged commits $+1$) per group member. $\rho$: $\log$ pushes per member of the group minus the same for developers with no AI markers, same hour. Date and hour-of-week fixed effects. WLS weights hours by lagged group size. The extended sample starts at Claude Code's research preview (24 February 2025), when groups were small.
+Notes: Effects are the sum of coefficients at lags 0 and 1 on pooled exposure to major/critical incidents touching the API or Claude Code, in log points; permutation $p$-values from 1{,}000 re-datings. Groups are formed from each developer's previous 168 hours. $\pi$: $\log$ of (Claude-tagged commits $+1$) per group member. $\rho$: $\log$ pushes per member of the group minus the same for developers with no AI marker in their commits (unmarked developers), same hour. Date and hour-of-week fixed effects. WLS weights hours by lagged group size. The extended sample starts at Claude Code's research preview (24 February 2025), when groups were small.
 \end{minipage}\end{table}
 """
 (TEXOUT / "tab_groups.tex").write_text(tab_g)

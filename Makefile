@@ -51,10 +51,15 @@ confirm:
 	$(PY) code/export_numbers.py
 
 # Rigor-audit checks of the confirmation result (2026-12-07; not part of the plan): intervals, pre-start hours,
-# catch-up, window and fixed-effect sensitivity, posting delays, end-of-window coverage
+# catch-up, window and fixed-effect sensitivity, posting delays, end-of-window coverage; audit_review.py: the outside
+# review's checks (every registered test with inverted permutation intervals, re-timed incidents, release days, AWS,
+# placebo pre-periods, hours -24..+24, heavy vs light, intensity, own working hours, flagged automated accounts)
 audit:
 	$(PY) code/audit_checks.py
 	$(PY) code/audit_onset.py
 	$(PY) code/audit_shifts.py
 	$(PY) code/audit_capped.py
 	$(PY) code/audit_round3.py
+	test -f data/derived/actor_pushes.csv.gz || $(PY) code/build_actor_panel.py
+	$(PY) code/audit_review.py
+	$(PY) code/fig_paper.py

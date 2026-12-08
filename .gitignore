@@ -18,3 +18,6 @@ output/run_all.log
 output/tex/
 # Claude Code worktrees
 .claude/
+# Account-level panel for audit_review.py (rebuilt from data/hourly_full by code/build_actor_panel.py)
+data/derived/actor_class.csv
+data/derived/actor_pushes.csv.gz
