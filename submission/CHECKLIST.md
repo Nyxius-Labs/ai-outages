@@ -1,20 +1,14 @@
 # Before submitting: tasks for you
 
-Checked 3 December 2026. Items 1-5 block any public posting. Items 6-9 are the posting itself. Items 10-12 can wait until after posting.
+Checked 3 December 2026; updated 8 December 2026 (items 1, 2, 6 and the arXiv package rebuilt after the rigor audit). Items 3-5 still block any public posting. Items 6-9 are the posting itself. Items 10-12 can wait until after posting.
 
 ## Blocking
 
-### 1. Fill in the author line
-`main.tex` line 13 still reads `\author{\todo{Authors} \\ Nyx(ius) Labs}`, which prints a red "[TODO: Authors]".
-- Decide the author names, order, affiliation text (is it "Nyx(ius) Labs", "Nyxius Labs" or "Nyx Labs"? the parenthesis looks like a placeholder), and a contact email.
-- Edit on the `paper-draft` branch (or in Overleaf), for example:
-  ```latex
-  \author{First Author\thanks{Nyxius Labs. Email: name@example.org. We thank ...}}
-  ```
-- arXiv and SSRN both ask for the same author list and order in their forms; keep them identical to the PDF.
+### 1. Author line: done (8 December 2026)
+`main.tex` now reads `\author{Brandon Yee, Nyx(ius) Labs}` and the unused `\todo` macro is gone. If you want a contact email or acknowledgements, add a `\thanks{...}` (no email is in the repository).
 
-### 2. Remove "Preliminary; do not cite" from the date line
-`main.tex` line 14: `\date{Draft, \today. Preliminary; do not cite.}`. A posted paper should be citable. Replace with `\date{This version: \today}` or a fixed date. (`submission/arxiv/make_arxiv.py` already does this in the arXiv copy, but the Overleaf/SSRN PDF needs it in `main.tex`.)
+### 2. Date line: done (8 December 2026)
+`main.tex` now reads `\date{Working paper, December 2026}`; `make_arxiv.py` writes "This version: <date>" in the arXiv copy.
 
 ### 3. Repository: it is already public; confirm that is what you want
 The caller's note said the repository is private. It is not: `gh api repos/Nyxius-Labs/ai-outages` reports `"visibility": "public"`, and the repository's event feed shows it was created public at 22:08 UTC on 2 December 2026.
@@ -42,13 +36,13 @@ The paper says the plan was committed before any outcome data were analysed (`do
 
 ## Posting
 
-### 6. Use the checked bibliography
-Copy `submission/refs_checked.bib` over `refs.bib` on `paper-draft` (keys unchanged), or change `\bibliography{refs}` to `\bibliography{refs_checked}`. Changes and sources: `submission/refs_changes.md`. Also ask the text editor to fix the 7 versus 8 October 2025 inconsistency noted there.
+### 6. Checked bibliography: done (8 December 2026)
+`submission/refs_checked.bib` is now identical to `refs.bib`, which holds every checked entry including those added in the rigor audit (Rambachan and Roth 2023, AWS 2025 summary, Hua 2026, Robbes et al. 2026). The GitHub date is now stated as in the changelog: the change took effect on 7 October 2025, and GH Archive shows commit messages until 16:00 UTC on 8 October.
 
 ### 7. arXiv
 1. Account: register at https://arxiv.org/user/register (free) with an institutional or project email.
 2. Endorsement: first-time submitters to **econ.GN** need an endorsement from someone who has posted in econ. Start the submission; arXiv shows an endorsement code. Send it to a co-author or colleague with econ arXiv papers (they endorse at https://arxiv.org/auth/endorse). This can take days, so start now if you want to post before the 9 January deadline.
-3. Rebuild the package after items 1, 2 and 6 and the parallel text edits:
+3. The package was rebuilt on 8 December 2026 from the `rigor-audit` text (`upload/ms.tex`, 26 pages). Rebuild it after any further text edit:
    ```bash
    python3 submission/arxiv/make_arxiv.py      # writes submission/arxiv/arxiv_upload.tar.gz
    ```

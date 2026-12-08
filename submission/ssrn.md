@@ -1,6 +1,6 @@
 # SSRN submission
 
-**Title:** When the Model Goes Down: AI Outages and Software Output
+**Title:** When the Model Goes Down: AI Outages and Developer Activity on GitHub
 
 **Abstract:** in `ssrn_abstract.txt` (186 words, 1064 characters; rewritten 2026-12-07 after the rigor audit). SSRN's form takes plain text. It is shorter than the arXiv abstract because SSRN shows the abstract on the landing page above the download button, and economists skim it there.
 
