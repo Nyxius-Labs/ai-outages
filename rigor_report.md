@@ -1,6 +1,6 @@
 # Rigor report: "When the Model Goes Down: AI Outages and Software Output"
 
-Date: 2026-12-07. Branch `rigor-audit` (local, not pushed).
+Date: 2026-12-07; round 5 (outside review) 2026-12-08. Branch `rigor-audit` (local, not pushed).
 
 **Starting state.** The branch starts from `harden` 545709f (code and outputs). The paper line was added under `paper/`: `paper-harden` 14e173a merged with `submission` 0715c99 (merge commits dc378f0 and 48f3583).
 
@@ -10,10 +10,52 @@ Date: 2026-12-07. Branch `rigor-audit` (local, not pushed).
 
 **PASS (with disclosed limits), and WRONG_BEFORE = yes.** The registered test is reproduced exactly and followed the plan. Every MAJOR finding in four rounds is fixed in the paper, code, README, plan amendment and submission package on `rigor-audit`. The paper no longer claims "no catch-up", "ships less code", "rules out replacement", or that placebos "show nothing". It now leads with the qualifications: the p-value is somewhat too small, the result is not significant with ±24 h modelled, about half the drop is burst pushing, timing is unsettled, and a general activity dip cannot be excluded. One item is outside this branch's reach: the **published blog** still states the old claims (section below). Correcting it is an outward action for the coordinator or owner.
 
+## Round 5 (2026-12-08): outside review of 7 December
+
+An outside review (`~/active-papers/.coord/reviews_2026-12-07.md`, "When the Model Goes Down") was checked point by point (table in `~/active-papers/when-the-model-goes-down/CHECK.md`). Most points held. The reviewer was wrong on three: the 3–4% benchmark already compares two two-hour sums (−12.4 tagged-commit drop × τ); the two +3.1 values are a rounding coincidence (+3.129, +3.098); and the shift p of "0.012" is 4/330, which we report with the +1 convention as 0.015. New code: `code/build_actor_panel.py` and `code/audit_review.py` (sections 1–8, in `make audit`). Three fresh auditors (Reproducer, Skeptic A, Claims and Citations) then checked the round, and one re-check round followed.
+
+**What changed in the results.**
+- **Registered test unchanged:** −11.3 log points, p 0.009. Nearly all of it falls in the incident hour (−11.5 vs +0.2). The inverted interval is [−18.7, −3.8], with the null now spread evenly over the summed hours.
+- **Every registered test is now reported:**
+  - Holm family: all Claude users −3.7, Holm p 0.141; light −1.5, 0.399; other-AI +3.1, 0.240.
+  - Catch-up (hours 0..3): −8.7, p 0.069.
+  - Critical −4.8 (p 0.608); major −12.1 (p 0.007).
+  - claude.ai placebo +3.1 (p 0.581); Copilot placebo −1.8 (p 0.668).
+- **Hours −24..+24 in the model:**
+  - Hours 0,+1 = −7.3 (p 0.078), measured against hours more than a day away.
+  - Against the rest of the window: −8.5 (p 0.032). Against the day before: −7.9 (p 0.060).
+  - 1 of 49 coefficients lies outside its band.
+  - The crude bound of 9.1 was dropped as non-diagnostic.
+- **Dip before the posted start:** −11.3 (p 0.029) in the −3..+4 model. It is unexplained.
+  - Re-timing to the earliest linked incident: −8.8. Random re-timing of as many incidents: −7.2 on average, a larger reduction in 92% of draws. So the rule gives no evidence of late posting.
+  - Launch exclusion: registered statistic −11.4.
+  - Placebo pre-periods +0.1 and −3.2, with wide intervals.
+  - The AWS and Fable 5 checks could not fail and are demoted.
+- **Who drops:**
+  - Heavy minus light: −9.8 (p 0.013).
+  - Own working hours −12.2 vs other hours −5.7. The difference is not significant (p 0.38).
+  - Thirds by tagged commits: −10.8, −8.4, −6.7. Thirds by tagged share: −7.1 and −4.3 (difference +2.8, [−12.4, +18.0]). No detectable gradient, and a large one cannot be ruled out.
+  - Without possibly automated accounts: −14.9; −12.4 to −13.9 across the other rules.
+- **Group drift:** the share of heavy users pushing in a month falls from 77% to 54% by June 2026.
+
+**What changed in the text.**
+- Catch-up is reported as registered.
+- The origin of the hypothesis is stated: the 2025 estimate of 8.5, p 0.12, one of three groups.
+- The headline is a two-hour sum, almost all in the incident hour.
+- The comparison group is "no AI marker in their commits".
+- The 2,727 / 0.17% cost figure is dropped.
+- The firm framing is cut to one sentence, and the design is stated as the contribution.
+- The main figure is now hours −24..+24 with 1,000 draws, at full width.
+- Citations were added and verified: Hua 2026, Kreitmeir and Raschky, Robbes et al. 2026, Rambachan and Roth 2023, AWS 2025.
+
+**Re-check round.** A fresh Skeptic A and a fresh Claims auditor found no FATAL issues. They found 7 MAJOR wording issues and fewer than 20 MINOR ones; all are fixed. Two remain open: the middle tagged-share third is not reported, and section 4 and section 7 of `results_review.md` give two different-draw intervals for the same catch-up row.
+
+**New headline.** Heavy users push less in the hour of a Claude incident (registered test passed). In a model with a day on either side, the incident hours are lower than the rest of that window (p 0.03), though not significantly so against the day before alone (p 0.06). But pushes are about as low before incidents are posted, a dip we cannot explain. Within heavy users, the data cannot say whether the drop grows with use. Whether the lost work is made up later is also open.
+
 ## Headline after the audit
 
-**The registered test stands.** It follows `docs/confirmation_plan.md` and reproduces exactly from the committed panels: heavy Claude Code users' pushes fall by −11.3 log points (≈ −10.7%) relative to non-AI developers in the incident hour and the next. The permutation p is 0.009 and the test's verdict is CONFIRMED. The 95% interval is:
-- [−18.5, −4.2] from inverting the permutation test, assuming a constant effect;
+**The registered test stands.** It follows `docs/confirmation_plan.md` and reproduces exactly from the committed panels: heavy Claude Code users' pushes fall by −11.3 log points (≈ −10.7%) relative to developers with no AI marker in their commits in the incident hour and the next. The permutation p is 0.009 and the test's verdict is CONFIRMED. The 95% interval is:
+- [−18.7, −3.8] from inverting the permutation test, assuming a constant total effect spread over the two hours (round 5; earlier [−18.5, −4.2]);
 - [−19.1, −3.5] with Newey–West standard errors (24 lags).
 
 **Checks made after the test** (`make audit`) change what the result can carry:
@@ -21,7 +63,7 @@ Date: 2026-12-07. Branch `rigor-audit` (local, not pushed).
 - **The estimate depends on a short event window.** With hours −24..+24 in the model, the incident hour and next give −7.3 (p 0.089; NW [−13.3, −1.2]) with exposure terms and −8.1 (p 0.266; [−18.2, +2.1]) with onset markers.
 - **Tool loss vs a general activity dip cannot be separated.** In 2025, heavy users' untagged commits move −13.7 (p 0.65) vs tagged −10.0 (p 0.46), both imprecise.
 - **Benchmark.** τ = 0.34 is a mean of hourly shares; by count it is 0.24, giving a no-replacement benchmark of 2.9% (p 0.036) instead of 4.2% (p 0.065); 0.702 with the extended-sample benchmark.
-- **Timing before the posted start is unsettled.** The sum of hours −3..−1 is −11.3 in the exposure model (p 0.015) and −13.1 when incidents are capped at 1 hour. In an onset-dummy event study it is −3.2 (interval [−15.5, +9.1]). The incident texts state onset delays of a median 9 minutes, so posting lag does not explain the dip.
+- **Timing before the posted start is unsettled.** The sum of hours −3..−1 is −11.3 in the exposure model (p 0.015) and −13.1 when incidents are capped at 1 hour. In an onset-dummy event study it is −3.2 (interval [−15.5, +9.1]). The incident texts state onset delays of a median 9 minutes; in round 5, re-timing to linked incidents shrinks the dip no more than random re-timing does, so the dip is unexplained.
 - **About half of the drop is burst pushing.** With pushes capped at 10 per developer-hour, the drop is −5.2 (p ≈ 0.04, interval [−8.2, −2.2]). The share of heavy users who push falls −3.9 (p ≈ 0.06).
 - **Catch-up within a day cannot be ruled out.** Hours +2..+24 sum to +25.1 [−0.3, +50.6] in the exposure model and +17.4 [−46.8, +81.6] in the onset model.
 - **Some checks support the drop:**
@@ -78,22 +120,23 @@ Date: 2026-12-07. Branch `rigor-audit` (local, not pushed).
 
 **Pre-registration compliance.** The code follows the plan on every item: sample, cohorts, outcome, treatment, lags 0+1, FE, 1,000 re-datings, two-sided p, the decision rule, and Holm. There is one mechanism deviation: third parties are identified by incident name rather than incident text. A text search of all 88 incidents shows it has no effect. Two facts in the plan are wrong: the coverage claim, and the files already on disk. Both are recorded in `docs/confirmation_plan_amendment_2026-12-07.md`. The original plan is untouched.
 
-## Published blog (nyxius.io/blog/ai-outages/): claims now wrong, with replacement text
+## Published blog (nyxius.io/blog/ai-outages/): sentences now wrong, with replacement text (round 5)
 
-The blog lives at `~/ext/nyxius-labs/blog/ai-outages/index.html`. It was not edited. Old text is followed by the replacement.
+The blog is in `~/ext/nyxius-labs/blog/ai-outages/index.html`. It was not edited. Each item gives the old text, then the replacement.
 
-1. Lede: "commits written with Claude Code fall by about 13% in that hour and are not made up later, and in a test we fixed before seeing the data, developers who use it heavily pushed about 11% less code" → "commits written with Claude Code fall by about 12.5% in that hour, and in a test we committed before computing any outcome, developers who use it heavily made about 11% fewer pushes in incident hours than developers who use no AI tools, though checks after the test show this estimate is fragile and that the lost work may be made up later."
-2. "none of the four following hours is above normal by more than 2.2%" (used as evidence of no delay) → "the four following hours do not rise much in the point estimates, but their sum (+2.4, 95% interval −4.0 to +8.9) cannot rule out that much of the loss is made up."
-3. "the drop grows with severity, from −29.8 … to −11.8 … −0.3" → add: "though the critical estimate rests on five hours, and in the 2026 data the ordering reverses (critical −4.8, major −12.1)."
-4. "The test confirmed the 2025 result. … (p = 0.009)" → add: "The 95% interval is about −18.5 to −4.2. Checks we ran afterwards weaken it: with a day on either side of each incident in the model the drop is −7 to −8 and not significant, and about half of it comes from developers pushing many times in an hour (counting at most ten pushes per developer-hour, it is −5.2)."
-5. "The placebos in the plan show nothing." → "None of the placebos in the plan is significant, but they are imprecise: the claude.ai-only test cannot rule out an effect of the main size."
-6. "This fits incidents being posted after users begin to see errors … the posted start time understates how early the drop begins." → "Where incident texts say when errors began, they were posted a median of 9 minutes later, so posting delays do not explain this dip; whether heavy users' activity is already lower before incidents for other reasons is unsettled."
-7. "the three hours after the incident sum to about zero (+1.5, p = 0.73), so heavy users do not make up the lost pushes later either" → "the three hours after sum to +1.5 (95% interval about −5 to +8), and over the following day the estimates lean towards recovery, so we cannot tell whether heavy users make up the lost pushes later."
-8. "Claude-tagged commits are about a third of their commits … about 4%. The estimated drop is about twice that, which suggests that some of their other work stops as well, as it would if they wait" → "Claude-tagged commits are about a quarter of their commits, so … their pushes would fall by about 3–4%. The estimated drop is larger, but not precisely so (p 0.04–0.07, and 0.70 against a benchmark from a longer 2025 sample), and heavy users' activity may simply dip at incident times; we cannot tell whether they wait for the tool."
-9. "GH Archive's coverage collapses after mid-August 2026" → "GH Archive's coverage falls sharply from early July 2026, inside our test window; ending the window on 30 June gives a similar estimate (−12.8)."
-10. "On 3 December 2026, before analyzing any later data, we committed a written plan" → "On 3 December 2026, before computing any outcome from the later data, we committed a written plan."
-11. "an incident is a period of lost output rather than a pause in one tool" → "incident hours show fewer public pushes, though whether that is lost output or work done later is still open."
-12. "The estimate is close to the 8.5 from 2025": the 2025 figure is −8.5 log points (p 0.118), not significant. Add "(not significant in 2025)".
+1. **Lede.** Old: "developers who use it heavily made about 11% fewer pushes in incident hours than developers who use no AI tools, though checks after the test show this estimate is fragile and that the lost work may be made up later." New: "developers who use it heavily made fewer pushes than developers with no AI marker in their commits: 11.3 log points summed over the incident hour and the next, nearly all of it in the incident hour. Checks after the test show that pushes are about as low before incidents are posted, for reasons we cannot identify, and that the lost work may be made up later."
+2. **Duration.** Old: "lose some or all access to Claude Code for about an hour without warning". New: "lose some or all access to Claude Code without warning, often for about an hour (median 1.4 hours, some much longer)".
+3. **The plan.** Old: "we committed a written plan with a single test." New: "we committed a written plan with one primary test, a family of three group tests adjusted for multiple comparisons, and five further tests."
+4. **Result.** Old: "The test confirmed the 2025 result. During incidents heavy users pushed 11.3 log points less than developers who use no AI tools". New: "The primary test passed. Summed over the incident hour and the next, heavy users pushed 11.3 log points less than developers with no AI marker in their commits". Also add: "The registered catch-up test, which adds the two following hours, gives −8.7 (p = 0.069)."
+5. **Interval.** Old: "The 95% interval is about −18.5 to −4.2. Checks we ran afterwards weaken it: with a day on either side of each incident in the model the drop is −7 to −8 and not significant". New: "The 95% interval is about −18.7 to −3.8. Checks we ran afterwards qualify it: with a day on either side of each incident in the model the drop is −7.3 against hours more than a day away (p = 0.078), but the incident hours are 8.5 lower than the rest of that day (p = 0.03)".
+6. **Pre-dip.** Old: "Where incident texts say when errors began, they were posted a median of 9 minutes later, so posting delays do not explain this dip; whether heavy users' activity is already lower before incidents for other reasons is unsettled." New: "Summed, those three hours are about as low as the incident hours (−11.3). Where incident texts say when errors began, they were posted a median of 9 minutes later. Moving incidents to the earliest related incident on the status page shrinks the dip, but no more than moving random incidents by the same amounts, so late posting does not explain it. Placebo incidents show no such dip but cannot rule one out. We cannot explain it."
+7. **Placebos.** Old: "neither incidents limited to claude.ai nor outages of GitHub Copilot moved heavy users' pushes". New: "neither incidents limited to claude.ai nor outages of GitHub Copilot moved heavy users' pushes significantly, though both estimates are imprecise".
+8. **Cost.** Delete: "In total the cost is small. An hour fully covered by an incident costs about 67 public Claude-tagged commits, and the incidents we studied cost about 2,727 over four months, or 0.17% of all tagged commits in the sample. The cost falls on the developers who rely on the tool most." We no longer put a total cost on outages: the count assumed no catch-up, which is not supported.
+9. **Comparison group.** Replace "developers who use no AI tools" (several places) with "developers with no AI marker in their commits". Change the Figure 2 legend "Heavy users vs non-AI" to "Heavy users vs unmarked developers". Change "counted as non-AI developers" to "counted as developers with no AI marker".
+10. **Benchmark.** Old: "their pushes would fall by about 3–4%". New: "their pushes would fall by about 3–4% over the same two hours".
+11. **Limits.** Change "Claude Code retries failed requests" to "Claude Code may retry failed requests", and "most professional software is written in private repositories" to "much professional software is written in private repositories". Add: "Within heavy users, the drop does not grow with how much they use Claude Code, but the estimates are too imprecise to rule out that it does."
+12. **Implications.** Old: "and the reliability of model providers has become part of the cost of producing software." New: "and a firm that sees its own repositories and tool logs could run the same design to learn whether that work comes back and whether the loss grows with use of the tool."
+13. **Figure 2.** It shows hours −3..+4 from the earlier model. Suggest replacing it with the −24..+24 figure (`figures/fig_wide_paper.pdf`, data `output/review_event_wide.csv`) and the caption from the paper.
 
 ## Not audited / open
 - The blog corrections above are outward actions, so they were not done here.
