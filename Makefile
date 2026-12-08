@@ -7,7 +7,7 @@
 #   Paper numbers (output/tex) need results-ext, confirm, results (in that order) and audit; export_numbers.py runs at the end of results and confirm.
 PY ?= python3
 
-.PHONY: data data-ext data-conf panels panels-conf results results-ext confirm audit dependence all
+.PHONY: data data-ext data-conf panels panels-conf results results-ext confirm audit dependence bigai all
 all: results
 
 data:
@@ -68,3 +68,11 @@ audit:
 dependence:
 	cd code && $(PY) dependence_ratio.py
 	cp output/tex/numbers_dependence.tex paper/
+
+# BIG.AI referee checks (2026-12-08; post hoc, not part of the plan): GitHub/cloud common-shock calendar, each group's
+# own series, within-quarter re-dating, pooled vs tercile estimates, cumulative effects, time-zone proxy, Holm without
+# the placebo group. Needs actor_pushes.csv.gz (audit) and data/status/cloud_major_incidents.csv
+bigai:
+	test -f data/derived/actor_pushes.csv.gz || $(PY) code/build_actor_panel.py
+	cd code && $(PY) audit_bigai.py
+	cp output/tex/numbers_bigai.tex paper/

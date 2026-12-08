@@ -1,0 +1,5 @@
+name,start_utc,end_utc,source
+AWS us-east-1 (DynamoDB DNS),2025-10-20 06:48,2025-10-20 21:20,https://aws.amazon.com/message/101925/ (as already used in code/audit_review.py)
+Azure Front Door (tracking ID YKYN-BWZ),2025-10-29 15:45,2025-10-30 00:05,Microsoft preliminary post-incident review as reported by https://www.thousandeyes.com/blog/microsoft-azure-front-door-outage-analysis-october-29-2025 and https://www.infoq.com/news/2025/11/azure-afd-control-plane-failure (accessed 2026-12-08)
+Cloudflare network (bot-management feature file),2025-11-18 11:20,2025-11-18 17:06,https://blog.cloudflare.com/18-november-2025-outage/ (accessed 2026-12-08)
+Cloudflare network (request body parsing change),2025-12-05 08:47,2025-12-05 09:12,https://blog.cloudflare.com/5-december-2025-outage/ (accessed 2026-12-08)
